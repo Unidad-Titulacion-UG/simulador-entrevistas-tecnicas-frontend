@@ -1,0 +1,71 @@
+{
+  "app": {
+    "name": "Technical Interview Simulator",
+    "tagline": "Get ready for your next programming technical interview"
+  },
+  "nav": {
+    "home": "Home",
+    "login": "Sign in",
+    "register": "Sign up",
+    "logout": "Sign out",
+    "language": "Language"
+  },
+  "home": {
+    "title": "Practice technical interviews in your browser",
+    "subtitle": "A practice environment with theory questions and programming exercises for Software Engineering students.",
+    "start": "Start practicing"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "username": "Username or email",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "forgotPassword": "Forgot your password?"
+    },
+    "register": {
+      "title": "Create account",
+      "name": "First name",
+      "lastName": "Last name",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign up",
+      "hasAccount": "Already have an account?",
+      "success": "Registration successful. Check your email to verify your account."
+    },
+    "verifyEmail": {
+      "title": "Verify email",
+      "verifying": "Verifying your email...",
+      "success": "Email verified successfully. You can now sign in.",
+      "error": "We couldn't verify your email. The link may be invalid or expired.",
+      "missingToken": "No verification token was provided."
+    },
+    "forgotPassword": {
+      "title": "Recover password",
+      "email": "Email",
+      "submit": "Send instructions",
+      "success": "If the email is registered and verified, you will receive instructions to recover your password."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "password": "New password",
+      "submit": "Save password",
+      "success": "Password reset successfully. You can now sign in.",
+      "error": "We couldn't reset your password. The link may be invalid or expired.",
+      "missingToken": "No reset token was provided."
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect credentials.",
+      "emailNotVerified": "Please verify your email before signing in.",
+      "userAlreadyExists": "The username or email is already registered.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "backHome": "Back to home",
+    "goLogin": "Go to sign in"
+  }
+}

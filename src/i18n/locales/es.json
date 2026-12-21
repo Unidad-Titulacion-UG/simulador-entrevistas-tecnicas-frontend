@@ -1,0 +1,71 @@
+{
+  "app": {
+    "name": "Simulador de Entrevistas Técnicas",
+    "tagline": "Prepárate para tu próxima entrevista técnica de programación"
+  },
+  "nav": {
+    "home": "Inicio",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "logout": "Cerrar sesión",
+    "language": "Idioma"
+  },
+  "home": {
+    "title": "Practica entrevistas técnicas desde tu navegador",
+    "subtitle": "Un entorno de práctica con preguntas teóricas y ejercicios de programación para estudiantes de la carrera de Software.",
+    "start": "Comenzar a practicar"
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar sesión",
+      "username": "Usuario o correo electrónico",
+      "password": "Contraseña",
+      "submit": "Entrar",
+      "noAccount": "¿No tienes una cuenta?",
+      "forgotPassword": "¿Olvidaste tu contraseña?"
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "name": "Nombres",
+      "lastName": "Apellidos",
+      "username": "Nombre de usuario",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Registrarme",
+      "hasAccount": "¿Ya tienes una cuenta?",
+      "success": "Registro exitoso. Revisa tu correo para verificar tu cuenta."
+    },
+    "verifyEmail": {
+      "title": "Verificar correo electrónico",
+      "verifying": "Verificando tu correo...",
+      "success": "Correo verificado correctamente. Ya puedes iniciar sesión.",
+      "error": "No se pudo verificar el correo. El enlace puede ser inválido o haber expirado.",
+      "missingToken": "No se recibió un token de verificación."
+    },
+    "forgotPassword": {
+      "title": "Recuperar contraseña",
+      "email": "Correo electrónico",
+      "submit": "Enviar instrucciones",
+      "success": "Si el correo está registrado y verificado, recibirás instrucciones para recuperar tu contraseña."
+    },
+    "resetPassword": {
+      "title": "Restablecer contraseña",
+      "password": "Nueva contraseña",
+      "submit": "Guardar contraseña",
+      "success": "Contraseña restablecida correctamente. Ahora puedes iniciar sesión.",
+      "error": "No se pudo restablecer la contraseña. El enlace puede ser inválido o haber expirado.",
+      "missingToken": "No se recibió un token de restablecimiento."
+    },
+    "errors": {
+      "invalidCredentials": "Credenciales incorrectas.",
+      "emailNotVerified": "Debes verificar tu correo electrónico antes de iniciar sesión.",
+      "userAlreadyExists": "El nombre de usuario o correo electrónico ya está registrado.",
+      "generic": "Ocurrió un error. Inténtalo nuevamente."
+    }
+  },
+  "common": {
+    "loading": "Cargando...",
+    "backHome": "Volver al inicio",
+    "goLogin": "Ir a iniciar sesión"
+  }
+}
