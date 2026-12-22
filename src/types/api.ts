@@ -26,3 +26,17 @@ export interface TokenResponse {
   access_token: string
   token_type: string
 }
+
+export interface ManagedUser extends AuthenticatedUser {
+  is_email_verified: boolean
+  last_login_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface UserUpdateRequest {
+  name?: string
+  last_name?: string
+  username?: string
+  role?: UserRole
+}

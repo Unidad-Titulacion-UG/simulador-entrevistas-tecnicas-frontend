@@ -13,14 +13,14 @@ Frontend de la aplicación web para la simulación de entrevistas técnicas de p
 ## Requisitos
 
 - Node.js 22.18+ o 24.12+
-- npm
+- pnpm
 
 ## Configuración
 
 1. Instalar dependencias:
 
 ```sh
-npm install
+pnpm install
 ```
 
 2. Copiar `.env.example` a `.env` y ajustar la URL de la API:
@@ -31,10 +31,17 @@ VITE_API_URL=http://localhost:8000
 
 > Nota: el backend debe permitir el origen del frontend en CORS. Por defecto Vite se ejecuta en `http://localhost:5173`.
 
+## Funcionalidades incluidas
+
+- Registro de usuarios y verificación de correo.
+- Inicio de sesión con JWT y perfil protegido.
+- Recuperación y restablecimiento de contraseña.
+- Administración de usuarios para el rol `admin`.
+
 ## Comandos
 
 ```sh
-npm run dev        # Servidor de desarrollo
-npm run build      # Verificación de tipos y compilación
-npm run lint       # Lint y formato
+pnpm dev        # Servidor de desarrollo
+pnpm build      # Verificación de tipos y compilación
+pnpm lint       # Lint y formato
 ```
