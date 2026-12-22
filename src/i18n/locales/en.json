@@ -8,12 +8,55 @@
     "login": "Sign in",
     "register": "Sign up",
     "logout": "Sign out",
+    "users": "Users",
     "language": "Language"
   },
   "home": {
     "title": "Practice technical interviews in your browser",
     "subtitle": "A practice environment with theory questions and programming exercises for Software Engineering students.",
     "start": "Start practicing"
+  },
+  "profile": {
+    "title": "My profile",
+    "loading": "Loading...",
+    "error": "We couldn't load your profile information.",
+    "fields": {
+      "name": "Name",
+      "username": "Username",
+      "email": "Email",
+      "role": "Role"
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "User management",
+      "description": "View, edit and delete accounts registered in the application.",
+      "loading": "Loading users...",
+      "empty": "No users registered yet.",
+      "error": "We couldn't load the user list.",
+      "updated": "User updated successfully.",
+      "deleted": "User deleted successfully.",
+      "columns": {
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "verified": "Verified",
+      "pending": "Pending",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "delete": "Delete",
+      "confirmDelete": "Delete user {username}?",
+      "cannotDeleteSelf": "You cannot delete your own account.",
+      "roles": {
+        "admin": "Administrator",
+        "student": "Student"
+      }
+    }
   },
   "auth": {
     "login": {

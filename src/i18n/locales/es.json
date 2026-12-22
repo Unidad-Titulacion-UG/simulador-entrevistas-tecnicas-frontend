@@ -8,12 +8,55 @@
     "login": "Iniciar sesión",
     "register": "Registrarse",
     "logout": "Cerrar sesión",
+    "users": "Usuarios",
     "language": "Idioma"
   },
   "home": {
     "title": "Practica entrevistas técnicas desde tu navegador",
     "subtitle": "Un entorno de práctica con preguntas teóricas y ejercicios de programación para estudiantes de la carrera de Software.",
     "start": "Comenzar a practicar"
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "loading": "Cargando...",
+    "error": "No se pudo cargar la información del perfil.",
+    "fields": {
+      "name": "Nombre",
+      "username": "Usuario",
+      "email": "Correo electrónico",
+      "role": "Rol"
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "Administración de usuarios",
+      "description": "Consulta, edita y elimina las cuentas registradas en la aplicación.",
+      "loading": "Cargando usuarios...",
+      "empty": "No hay usuarios registrados.",
+      "error": "No se pudo cargar la lista de usuarios.",
+      "updated": "Usuario actualizado correctamente.",
+      "deleted": "Usuario eliminado correctamente.",
+      "columns": {
+        "name": "Nombre",
+        "username": "Usuario",
+        "email": "Correo",
+        "role": "Rol",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "verified": "Verificado",
+      "pending": "Pendiente",
+      "edit": "Editar",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "confirmDelete": "¿Eliminar al usuario {username}?",
+      "cannotDeleteSelf": "No puedes eliminar tu propia cuenta.",
+      "roles": {
+        "admin": "Administrador",
+        "student": "Estudiante"
+      }
+    }
   },
   "auth": {
     "login": {

@@ -39,6 +39,13 @@ function logout(): void {
           </select>
 
           <template v-if="auth.isAuthenticated">
+            <RouterLink
+              v-if="auth.user?.role === 'admin'"
+              to="/administracion/usuarios"
+              class="text-sm font-medium text-slate-700 hover:text-blue-700"
+            >
+              {{ t('nav.users') }}
+            </RouterLink>
             <RouterLink to="/perfil" class="text-sm font-medium text-slate-700 hover:text-blue-700">
               {{ auth.user?.username ?? t('nav.home') }}
             </RouterLink>

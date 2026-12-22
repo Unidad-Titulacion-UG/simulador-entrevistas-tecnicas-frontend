@@ -1,18 +1,5 @@
-import axios from 'axios'
 import { apiClient } from './client'
 import type { AuthenticatedUser, LoginRequest, RegisterRequest, TokenResponse } from '@/types/api'
-
-function getErrorMessage(error: unknown, defaultMessage: string): string {
-  if (axios.isAxiosError(error)) {
-    const detail = error.response?.data?.detail
-
-    if (typeof detail === 'string') {
-      return detail
-    }
-  }
-
-  return defaultMessage
-}
 
 export const authApi = {
   async login(credentials: LoginRequest): Promise<TokenResponse> {
@@ -45,4 +32,4 @@ export const authApi = {
   },
 }
 
-export { getErrorMessage }
+export { getErrorMessage } from './errors'
