@@ -49,14 +49,14 @@ onBeforeUnmount(() => {
   <div ref="root" class="relative">
     <button
       type="button"
-      class="inline-flex items-center gap-2 border border-line bg-surface px-2.5 py-2 text-sm text-ink hover:border-brand-300"
+      class="inline-flex w-full items-center justify-center gap-2 border border-line bg-surface px-2.5 py-2 text-sm text-ink hover:border-brand-300 sm:w-auto sm:justify-start"
       :aria-label="t('nav.language')"
       :aria-expanded="open"
       aria-haspopup="listbox"
       @click="toggle"
     >
-      <Languages :size="15" class="text-brand-800" />
-      <span class="min-w-10 text-left">{{ locale.toUpperCase() }}</span>
+      <Languages :size="15" class="hidden text-brand-800 sm:block" />
+      <span class="min-w-8 text-left sm:min-w-10">{{ locale.toUpperCase() }}</span>
       <ChevronDown :size="14" class="text-muted transition-transform" :class="{ 'rotate-180': open }" />
     </button>
 

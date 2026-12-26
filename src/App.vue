@@ -43,51 +43,53 @@ onMounted(async () => {
     <Toaster position="top-right" close-button />
 
     <header class="border-b border-line bg-white">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <RouterLink to="/" class="flex items-center gap-3">
+      <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4">
+        <RouterLink to="/" class="flex min-w-0 items-center gap-3">
           <div
-            class="flex h-9 w-9 items-center justify-center border border-brand-300/40 bg-brand-950 text-white"
+            class="flex h-9 w-9 shrink-0 items-center justify-center border border-brand-300/40 bg-brand-950 text-white"
           >
             <Code2 :size="18" />
           </div>
-          <div class="leading-tight">
-            <p class="text-sm font-semibold text-ink">{{ t('app.name') }}</p>
+          <div class="min-w-0 leading-tight">
+            <p class="text-sm font-semibold text-ink">
+              {{ t('app.name') }}
+            </p>
             <p class="hidden text-xs text-muted sm:block">{{ t('app.tagline') }}</p>
           </div>
         </RouterLink>
 
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
           <LanguageSwitcher />
 
           <template v-if="auth.isAuthenticated">
             <RouterLink
               v-if="auth.user?.role === 'admin'"
               to="/administracion/usuarios"
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
+              class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800 sm:justify-start"
             >
               <Users :size="16" />
-              <span class="hidden sm:inline">{{ t('nav.users') }}</span>
+              <span class="sm:inline">{{ t('nav.users') }}</span>
             </RouterLink>
             <RouterLink
               to="/perfil"
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
+              class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800 sm:justify-start"
             >
               <User :size="16" />
-              <span class="hidden sm:inline">{{ auth.user?.username ?? t('nav.home') }}</span>
+              <span class="sm:inline">{{ auth.user?.username ?? t('nav.home') }}</span>
             </RouterLink>
             <button
               type="button"
-              class="inline-flex items-center gap-2 border border-line px-3 py-2 text-sm text-ink hover:border-brand-300 hover:text-brand-800"
+              class="inline-flex items-center justify-center gap-2 border border-line px-3 py-2 text-sm text-ink hover:border-brand-300 hover:text-brand-800 sm:justify-start"
               @click="handleLogout"
             >
               <LogOut :size="16" />
-              <span class="hidden sm:inline">{{ t('nav.logout') }}</span>
+              <span class="sm:inline">{{ t('nav.logout') }}</span>
             </button>
           </template>
           <template v-else>
             <button
               type="button"
-              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
+              class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2 text-sm text-ink hover:text-brand-800"
               @click="ui.openAuthModal('login')"
             >
               <LogIn :size="16" />
@@ -95,11 +97,11 @@ onMounted(async () => {
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-2 bg-brand-950 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800"
+              class="inline-flex items-center justify-center gap-2 whitespace-nowrap bg-brand-950 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800"
               @click="ui.openAuthModal('register')"
             >
               <UserPlus :size="16" />
-              <span class="hidden sm:inline">{{ t('nav.register') }}</span>
+              <span>{{ t('nav.register') }}</span>
             </button>
           </template>
         </div>
@@ -111,7 +113,7 @@ onMounted(async () => {
     </div>
 
     <footer class="border-t border-line bg-white">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 text-xs text-muted">
+      <div class="mx-auto flex max-w-6xl flex-col items-start gap-2 px-4 py-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <p>{{ t('app.name') }}</p>
         <p>{{ t('footer.rights') }}</p>
       </div>

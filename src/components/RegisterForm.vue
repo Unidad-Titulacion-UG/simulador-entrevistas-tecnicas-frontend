@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AtSign, Eye, EyeOff, KeyRound, Mail, User, UserPlus } from '@lucide/vue'
+import { AtSign, Circle, CircleCheck, Eye, EyeOff, KeyRound, Mail, User, UserPlus } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { authApi, getErrorMessage, getSuccessMessage } from '@/api/auth'
 import { useUiStore } from '@/stores/ui'
@@ -19,7 +19,19 @@ const form = ref({
 const showPassword = ref(false)
 const isLoading = ref(false)
 
+const passwordRules = computed(() => [
+  { label: t('auth.register.passwordRules.minLength'), valid: form.value.password.length >= 8 },
+  { label: t('auth.register.passwordRules.uppercase'), valid: /[A-Z]/.test(form.value.password) },
+  { label: t('auth.register.passwordRules.lowercase'), valid: /[a-z]/.test(form.value.password) },
+  { label: t('auth.register.passwordRules.number'), valid: /\d/.test(form.value.password) },
+  { label: t('auth.register.passwordRules.specialChar'), valid: /[!@#$%^&*]/.test(form.value.password) },
+])
+
+const isPasswordValid = computed(() => passwordRules.value.every((rule) => rule.valid))
+const canSubmit = computed(() => !isLoading.value && isPasswordValid.value)
+
 async function handleSubmit(): Promise<void> {
+  if (!isPasswordValid.value) return
   isLoading.value = true
 
   try {
@@ -42,7 +54,7 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <form class="space-y-4" @submit.prevent="handleSubmit">
+  <form class="space-y-3 sm:space-y-4" @submit.prevent="handleSubmit">
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="block">
         <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
@@ -109,7 +121,6 @@ async function handleSubmit(): Promise<void> {
           v-model="form.password"
           :type="showPassword ? 'text' : 'password'"
           required
-          minlength="8"
           autocomplete="new-password"
           class="w-full border border-line bg-white px-3 py-2 pr-10 text-sm outline-none focus:border-brand-500"
         />
@@ -125,10 +136,25 @@ async function handleSubmit(): Promise<void> {
       </div>
     </label>
 
+    <div class="-mt-2 border border-line bg-surface px-3 py-2.5">
+      <ul class="space-y-1.5">
+        <li
+          v-for="rule in passwordRules"
+          :key="rule.label"
+          class="flex items-center gap-2 text-xs"
+          :class="rule.valid ? 'text-ink' : 'text-muted'"
+        >
+          <CircleCheck v-if="rule.valid" :size="14" class="shrink-0 text-brand-500" />
+          <Circle v-else :size="14" class="shrink-0 text-muted" />
+          <span>{{ rule.label }}</span>
+        </li>
+      </ul>
+    </div>
+
     <button
       type="submit"
-      :disabled="isLoading"
-      class="inline-flex w-full items-center justify-center gap-2 bg-brand-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
+      :disabled="!canSubmit"
+      class="inline-flex w-full items-center justify-center gap-2 bg-brand-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <UserPlus :size="16" />
       {{ isLoading ? t('common.loading') : t('auth.register.submit') }}

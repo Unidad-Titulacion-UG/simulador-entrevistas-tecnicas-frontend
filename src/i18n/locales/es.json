@@ -96,7 +96,14 @@
       "submit": "Registrarme",
       "hasAccount": "¿Ya tienes una cuenta?",
       "login": "Iniciar sesión",
-      "success": "Registro exitoso. Revisa tu correo para verificar tu cuenta."
+      "success": "Registro exitoso. Revisa tu correo para verificar tu cuenta.",
+      "passwordRules": {
+        "minLength": "Al menos 8 caracteres",
+        "uppercase": "Una letra mayúscula",
+        "lowercase": "Una letra minúscula",
+        "number": "Un número",
+        "specialChar": "Un carácter especial (!{'@'}#$%^&*)"
+      }
     },
     "verifyEmail": {
       "title": "Verificar correo electrónico",

@@ -64,18 +64,18 @@ watch(
   <Teleport to="body">
     <div
       v-if="ui.verifyEmailToken !== null"
-      class="fixed inset-0 z-50 flex items-center justify-center px-4"
+      class="fixed inset-0 z-50 flex items-center justify-center px-4 py-4"
       role="dialog"
       aria-modal="true"
       :aria-label="t('auth.verifyEmail.title')"
     >
       <div class="absolute inset-0 bg-[#013972]/35" />
-      <div class="relative z-10 w-full max-w-md border border-line border-t-2 border-t-brand-950 bg-white p-6 shadow-sm">
+      <div class="relative z-10 w-full max-w-md border border-line border-t-2 border-t-brand-950 bg-white p-4 shadow-sm sm:p-6">
         <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center bg-brand-950 text-white">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center bg-brand-950 text-white">
             <MailCheck :size="18" />
           </div>
-          <h2 class="text-xl font-semibold tracking-tight text-ink">
+          <h2 class="text-lg font-semibold tracking-tight text-ink sm:text-xl">
             {{ t('auth.verifyEmail.title') }}
           </h2>
         </div>
