@@ -13,7 +13,7 @@ const ui = useUiStore()
   <main class="mx-auto max-w-6xl px-4 py-10 sm:py-16">
     <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
       <section class="max-w-2xl">
-        <h1 class="text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+        <h1 class="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
           {{ t('home.title') }}
         </h1>
 
@@ -21,7 +21,7 @@ const ui = useUiStore()
           {{ t('home.subtitle') }}
         </p>
 
-        <div class="mt-8 flex items-center gap-4">
+        <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
           <button
             v-if="!auth.isAuthenticated"
             type="button"
