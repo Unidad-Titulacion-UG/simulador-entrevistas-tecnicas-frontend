@@ -1,5 +1,11 @@
 import { apiClient } from './client'
-import type { AuthenticatedUser, LoginRequest, RegisterRequest, TokenResponse } from '@/types/api'
+import type {
+  AuthenticatedUser,
+  LoginRequest,
+  RegisterRequest,
+  RegisterResponse,
+  TokenResponse,
+} from '@/types/api'
 
 export const authApi = {
   async login(credentials: LoginRequest): Promise<TokenResponse> {
@@ -7,8 +13,9 @@ export const authApi = {
     return data
   },
 
-  async register(userData: RegisterRequest): Promise<void> {
-    await apiClient.post('/users', userData)
+  async register(userData: RegisterRequest): Promise<RegisterResponse> {
+    const { data } = await apiClient.post<RegisterResponse>('/users', userData)
+    return data
   },
 
   async me(): Promise<AuthenticatedUser> {
@@ -16,20 +23,34 @@ export const authApi = {
     return data
   },
 
-  async verifyEmail(token: string): Promise<void> {
-    await apiClient.post('/auth/verify-email', { token })
-  },
-
-  async forgotPassword(email: string): Promise<void> {
-    await apiClient.post('/auth/forgot-password', { email })
-  },
-
-  async resetPassword(token: string, newPassword: string): Promise<void> {
-    await apiClient.post('/auth/reset-password', {
+  async verifyEmail(token: string): Promise<{ message: string; code: string }> {
+    const { data } = await apiClient.post<{ message: string; code: string }>('/auth/verify-email', {
       token,
-      new_password: newPassword,
     })
+    return data
+  },
+
+  async forgotPassword(email: string): Promise<{ message: string; code: string }> {
+    const { data } = await apiClient.post<{ message: string; code: string }>(
+      '/auth/forgot-password',
+      { email },
+    )
+    return data
+  },
+
+  async resetPassword(
+    token: string,
+    newPassword: string,
+  ): Promise<{ message: string; code: string }> {
+    const { data } = await apiClient.post<{ message: string; code: string }>(
+      '/auth/reset-password',
+      {
+        token,
+        new_password: newPassword,
+      },
+    )
+    return data
   },
 }
 
-export { getErrorMessage } from './errors'
+export { getErrorMessage, getSuccessMessage } from './errors'

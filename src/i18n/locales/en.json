@@ -11,12 +11,26 @@
     "users": "Users",
     "language": "Language"
   },
+  "footer": {
+    "rights": "Internal academic use."
+  },
   "home": {
     "title": "Practice technical interviews in your browser",
     "subtitle": "A practice environment with theory questions and programming exercises for Software Engineering students.",
-    "start": "Start practicing"
+    "cta": "Sign in",
+    "note": "Institutional access. Use your account to continue.",
+    "modules": {
+      "title": "Platform modules",
+      "frontend": "Frontend",
+      "frontendDesc": "Web interface to practice and manage your activity.",
+      "backend": "Backend",
+      "backendDesc": "Services and validations for practice sessions.",
+      "database": "Database",
+      "databaseDesc": "Persistence for users, questions and results."
+    }
   },
   "profile": {
+    "eyebrow": "Profile",
     "title": "My profile",
     "loading": "Loading...",
     "error": "We couldn't load your profile information.",
@@ -63,7 +77,10 @@
       "title": "Sign in",
       "username": "Username or email",
       "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
       "submit": "Sign in",
+      "createAccount": "Create account",
       "noAccount": "Don't have an account?",
       "forgotPassword": "Forgot your password?"
     },
@@ -74,13 +91,17 @@
       "username": "Username",
       "email": "Email",
       "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
       "submit": "Sign up",
       "hasAccount": "Already have an account?",
+      "login": "Sign in",
       "success": "Registration successful. Check your email to verify your account."
     },
     "verifyEmail": {
       "title": "Verify email",
       "verifying": "Verifying your email...",
+      "redirecting": "You will be redirected in a few seconds.",
       "success": "Email verified successfully. You can now sign in.",
       "error": "We couldn't verify your email. The link may be invalid or expired.",
       "missingToken": "No verification token was provided."
@@ -89,11 +110,14 @@
       "title": "Recover password",
       "email": "Email",
       "submit": "Send instructions",
+      "backToLogin": "Back to sign in",
       "success": "If the email is registered and verified, you will receive instructions to recover your password."
     },
     "resetPassword": {
       "title": "Reset password",
       "password": "New password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
       "submit": "Save password",
       "success": "Password reset successfully. You can now sign in.",
       "error": "We couldn't reset your password. The link may be invalid or expired.",
@@ -109,6 +133,7 @@
   "common": {
     "loading": "Loading...",
     "backHome": "Back to home",
-    "goLogin": "Go to sign in"
+    "goLogin": "Go to sign in",
+    "close": "Close"
   }
 }

@@ -27,6 +27,15 @@ export interface TokenResponse {
   token_type: string
 }
 
+export interface RegisterResponse {
+  message: string
+  code: string
+  email_sent: boolean
+  email_message: string
+  email_code: string
+  user: AuthenticatedUser & { is_email_verified: boolean }
+}
+
 export interface ManagedUser extends AuthenticatedUser {
   is_email_verified: boolean
   last_login_at: string | null

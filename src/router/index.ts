@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,31 +13,54 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true },
+      redirect: () => {
+        const ui = useUiStore()
+        ui.openAuthModal('login')
+        return { name: 'home' }
+      },
     },
     {
       path: '/registro',
       name: 'register',
-      component: () => import('@/views/RegisterView.vue'),
-      meta: { guestOnly: true },
-    },
-    {
-      path: '/verificar-correo',
-      name: 'verify-email',
-      component: () => import('@/views/VerifyEmailView.vue'),
+      redirect: () => {
+        const ui = useUiStore()
+        ui.openAuthModal('register')
+        return { name: 'home' }
+      },
     },
     {
       path: '/recuperar-contrasena',
       name: 'forgot-password',
-      component: () => import('@/views/ForgotPasswordView.vue'),
-      meta: { guestOnly: true },
+      redirect: () => {
+        const ui = useUiStore()
+        ui.openAuthModal('forgot')
+        return { name: 'home' }
+      },
+    },
+    {
+      path: '/verificar-correo',
+      name: 'verify-email-es',
+      redirect: (to) => ({ path: '/verify-email', query: to.query }),
+    },
+    {
+      path: '/verify-email',
+      name: 'verify-email',
+      redirect: (to) => {
+        const ui = useUiStore()
+        const token = to.query.token
+        ui.openVerifyEmailModal(typeof token === 'string' ? token : '')
+        return { name: 'home', query: {}, hash: '' }
+      },
     },
     {
       path: '/restablecer-contrasena',
+      name: 'reset-password-es',
+      redirect: (to) => ({ path: '/reset-password', query: to.query }),
+    },
+    {
+      path: '/reset-password',
       name: 'reset-password',
       component: () => import('@/views/ResetPasswordView.vue'),
-      meta: { guestOnly: true },
     },
     {
       path: '/perfil',
@@ -49,6 +73,10 @@ const router = createRouter({
       name: 'admin-users',
       component: () => import('@/views/admin/UsersView.vue'),
       meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
     },
   ],
 })
@@ -65,14 +93,12 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { name: 'login', query: { redirect: to.fullPath } }
+    const ui = useUiStore()
+    ui.openAuthModal('login')
+    return { name: 'home' }
   }
 
   if (to.meta.requiresAdmin && auth.user?.role !== 'admin') {
-    return { name: 'profile' }
-  }
-
-  if (to.meta.guestOnly && auth.isAuthenticated) {
     return { name: 'profile' }
   }
 
