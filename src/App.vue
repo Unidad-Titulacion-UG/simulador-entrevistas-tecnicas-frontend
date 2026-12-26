@@ -1,77 +1,142 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
+import { Toaster } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
-import { AVAILABLE_LOCALES, setLocale, type Locale } from '@/i18n'
+import { useUiStore } from '@/stores/ui'
+import AuthModal from '@/components/AuthModal.vue'
+import LoginForm from '@/components/LoginForm.vue'
+import RegisterForm from '@/components/RegisterForm.vue'
+import ForgotPasswordForm from '@/components/ForgotPasswordForm.vue'
+import VerifyEmailModal from '@/components/VerifyEmailModal.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const auth = useAuthStore()
+const ui = useUiStore()
+const router = useRouter()
 
-function changeLanguage(event: Event): void {
-  setLocale((event.target as HTMLSelectElement).value as Locale)
-}
-
-function logout(): void {
+async function handleLogout(): Promise<void> {
   auth.logout()
+  await router.push('/')
 }
+
+function closeAuth(): void {
+  ui.closeAuthModal()
+}
+
+onMounted(async () => {
+  if (auth.isAuthenticated && !auth.user) {
+    try {
+      await auth.loadUser()
+    } catch {
+      auth.logout()
+    }
+  }
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-slate-900">
-    <header class="border-b border-slate-200">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <RouterLink to="/" class="text-lg font-bold text-blue-700">
-          {{ t('app.name') }}
+  <div class="flex min-h-screen flex-col bg-surface text-ink">
+    <Toaster position="top-right" close-button />
+
+    <header class="border-b border-line bg-white">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <RouterLink to="/" class="flex items-center gap-3">
+          <div
+            class="flex h-9 w-9 items-center justify-center border border-brand-300/40 bg-brand-950 text-white"
+          >
+            <Code2 :size="18" />
+          </div>
+          <div class="leading-tight">
+            <p class="text-sm font-semibold text-ink">{{ t('app.name') }}</p>
+            <p class="hidden text-xs text-muted sm:block">{{ t('app.tagline') }}</p>
+          </div>
         </RouterLink>
 
-        <div class="flex items-center gap-4">
-          <label class="sr-only" for="locale-select">
-            {{ t('nav.language') }}
-          </label>
-          <select
-            id="locale-select"
-            :value="locale"
-            class="rounded-md border border-slate-300 px-2 py-1 text-sm"
-            @change="changeLanguage"
-          >
-            <option v-for="option in AVAILABLE_LOCALES" :key="option" :value="option">
-              {{ option.toUpperCase() }}
-            </option>
-          </select>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
 
           <template v-if="auth.isAuthenticated">
             <RouterLink
               v-if="auth.user?.role === 'admin'"
               to="/administracion/usuarios"
-              class="text-sm font-medium text-slate-700 hover:text-blue-700"
+              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
             >
-              {{ t('nav.users') }}
+              <Users :size="16" />
+              <span class="hidden sm:inline">{{ t('nav.users') }}</span>
             </RouterLink>
-            <RouterLink to="/perfil" class="text-sm font-medium text-slate-700 hover:text-blue-700">
-              {{ auth.user?.username ?? t('nav.home') }}
+            <RouterLink
+              to="/perfil"
+              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
+            >
+              <User :size="16" />
+              <span class="hidden sm:inline">{{ auth.user?.username ?? t('nav.home') }}</span>
             </RouterLink>
             <button
               type="button"
-              class="text-sm font-medium text-slate-700 hover:text-blue-700"
-              @click="logout"
+              class="inline-flex items-center gap-2 border border-line px-3 py-2 text-sm text-ink hover:border-brand-300 hover:text-brand-800"
+              @click="handleLogout"
             >
-              {{ t('nav.logout') }}
+              <LogOut :size="16" />
+              <span class="hidden sm:inline">{{ t('nav.logout') }}</span>
             </button>
           </template>
           <template v-else>
-            <RouterLink to="/login" class="text-sm font-medium text-slate-700 hover:text-blue-700">
-              {{ t('nav.login') }}
-            </RouterLink>
-            <RouterLink
-              to="/registro"
-              class="rounded-md bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800"
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800"
+              @click="ui.openAuthModal('login')"
             >
-              {{ t('nav.register') }}
-            </RouterLink>
+              <LogIn :size="16" />
+              <span>{{ t('nav.login') }}</span>
+            </button>
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 bg-brand-950 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800"
+              @click="ui.openAuthModal('register')"
+            >
+              <UserPlus :size="16" />
+              <span class="hidden sm:inline">{{ t('nav.register') }}</span>
+            </button>
           </template>
         </div>
       </nav>
     </header>
 
-    <RouterView />
+    <div class="flex-1">
+      <RouterView />
+    </div>
+
+    <footer class="border-t border-line bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 text-xs text-muted">
+        <p>{{ t('app.name') }}</p>
+        <p>{{ t('footer.rights') }}</p>
+      </div>
+    </footer>
+
+    <AuthModal :open="ui.authModal === 'login'" :title="t('auth.login.title')" @close="closeAuth">
+      <LoginForm />
+    </AuthModal>
+
+    <AuthModal
+      :open="ui.authModal === 'register'"
+      :title="t('auth.register.title')"
+      @close="closeAuth"
+    >
+      <RegisterForm />
+    </AuthModal>
+
+    <AuthModal
+      :open="ui.authModal === 'forgot'"
+      :title="t('auth.forgotPassword.title')"
+      @close="closeAuth"
+    >
+      <ForgotPasswordForm />
+    </AuthModal>
+
+    <VerifyEmailModal />
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Pencil, Save, Trash2, Users, X } from '@lucide/vue'
 import AlertMessage from '@/components/AlertMessage.vue'
 import { usersApi } from '@/api/users'
 import { getErrorMessage } from '@/api/errors'
@@ -86,15 +87,21 @@ onMounted(loadUsers)
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl px-4 py-12">
-    <h1 class="text-3xl font-bold text-slate-900">
-      {{ t('admin.users.title') }}
-    </h1>
-    <p class="mt-2 text-slate-600">
-      {{ t('admin.users.description') }}
-    </p>
+  <main class="mx-auto max-w-6xl px-4 py-10">
+    <div class="mb-6 border-b border-line pb-5">
+      <p class="inline-flex items-center gap-2 font-mono text-xs tracking-wide text-brand-800 uppercase">
+        <Users :size="14" />
+        admin
+      </p>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink">
+        {{ t('admin.users.title') }}
+      </h1>
+      <p class="mt-2 text-sm text-muted">
+        {{ t('admin.users.description') }}
+      </p>
+    </div>
 
-    <div class="mt-6 space-y-3">
+    <div class="space-y-3">
       <AlertMessage v-if="errorMessage">
         {{ errorMessage }}
       </AlertMessage>
@@ -103,17 +110,18 @@ onMounted(loadUsers)
       </AlertMessage>
     </div>
 
-    <p v-if="isLoading" class="mt-6 text-slate-600">
+    <div v-if="isLoading" class="mt-6 flex items-center gap-2 text-sm text-muted">
+      <span class="h-4 w-4 animate-spin border-2 border-line border-t-brand-800"></span>
       {{ t('admin.users.loading') }}
-    </p>
+    </div>
 
-    <p v-else-if="users.length === 0" class="mt-6 text-slate-600">
+    <p v-else-if="users.length === 0" class="mt-6 text-sm text-muted">
       {{ t('admin.users.empty') }}
     </p>
 
-    <div v-else class="mt-6 overflow-x-auto rounded-xl ring-1 ring-slate-200">
-      <table class="w-full min-w-[720px] bg-white text-left text-sm">
-        <thead class="bg-slate-50 text-slate-500">
+    <div v-else class="mt-6 overflow-x-auto border border-line bg-white">
+      <table class="w-full min-w-[760px] text-left text-sm">
+        <thead class="border-b border-line bg-surface text-muted">
           <tr>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.name') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.username') }}</th>
@@ -123,28 +131,22 @@ onMounted(loadUsers)
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.actions') }}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr v-for="user in users" :key="user.id">
+        <tbody class="divide-y divide-line">
+          <tr v-for="user in users" :key="user.id" class="align-top">
             <template v-if="editingId === user.id">
               <td class="px-4 py-3">
-                <input
-                  v-model="editForm.name"
-                  class="w-full rounded border border-slate-300 px-2 py-1"
-                />
+                <input v-model="editForm.name" class="w-full border border-line px-2 py-1.5 text-sm outline-none focus:border-brand-500" />
                 <input
                   v-model="editForm.last_name"
-                  class="mt-1 w-full rounded border border-slate-300 px-2 py-1"
+                  class="mt-2 w-full border border-line px-2 py-1.5 text-sm outline-none focus:border-brand-500"
                 />
               </td>
               <td class="px-4 py-3">
-                <input
-                  v-model="editForm.username"
-                  class="w-full rounded border border-slate-300 px-2 py-1"
-                />
+                <input v-model="editForm.username" class="w-full border border-line px-2 py-1.5 text-sm outline-none focus:border-brand-500" />
               </td>
-              <td class="px-4 py-3 text-slate-500">{{ user.email }}</td>
+              <td class="px-4 py-3 text-muted">{{ user.email }}</td>
               <td class="px-4 py-3">
-                <select v-model="editForm.role" class="rounded border border-slate-300 px-2 py-1">
+                <select v-model="editForm.role" class="border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500">
                   <option value="student">{{ t('admin.users.roles.student') }}</option>
                   <option value="admin">{{ t('admin.users.roles.admin') }}</option>
                 </select>
@@ -154,58 +156,60 @@ onMounted(loadUsers)
                 <div class="flex gap-2">
                   <button
                     type="button"
-                    class="rounded bg-blue-700 px-2 py-1 text-white"
+                    class="inline-flex items-center gap-1.5 bg-brand-950 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-800"
                     @click="saveUser(user)"
                   >
+                    <Save :size="14" />
                     {{ t('admin.users.save') }}
                   </button>
                   <button
                     type="button"
-                    class="rounded px-2 py-1 text-slate-600"
+                    class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-muted hover:text-ink"
                     @click="cancelEdit"
                   >
+                    <X :size="14" />
                     {{ t('admin.users.cancel') }}
                   </button>
                 </div>
               </td>
             </template>
             <template v-else>
-              <td class="px-4 py-3 font-medium text-slate-900">
+              <td class="px-4 py-3 font-medium text-ink">
                 {{ user.name }} {{ user.last_name }}
               </td>
-              <td class="px-4 py-3 text-slate-600">{{ user.username }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ user.email }}</td>
-              <td class="px-4 py-3 text-slate-600">
+              <td class="px-4 py-3 text-muted">{{ user.username }}</td>
+              <td class="px-4 py-3 text-muted">{{ user.email }}</td>
+              <td class="px-4 py-3 text-muted">
                 {{ t(`admin.users.roles.${user.role === 'admin' ? 'admin' : 'student'}`) }}
               </td>
               <td class="px-4 py-3">
                 <span
-                  class="rounded-full px-2 py-1 text-xs"
+                  class="inline-flex border px-2 py-1 text-xs"
                   :class="
                     user.is_email_verified
-                      ? 'bg-green-50 text-green-700'
-                      : 'bg-amber-50 text-amber-700'
+                      ? 'border-brand-300/50 bg-brand-300/10 text-brand-800'
+                      : 'border-amber-200 bg-amber-50 text-amber-700'
                   "
                 >
-                  {{
-                    user.is_email_verified ? t('admin.users.verified') : t('admin.users.pending')
-                  }}
+                  {{ user.is_email_verified ? t('admin.users.verified') : t('admin.users.pending') }}
                 </span>
               </td>
               <td class="px-4 py-3">
-                <div class="flex gap-2">
+                <div class="flex gap-3">
                   <button
                     type="button"
-                    class="rounded px-2 py-1 text-blue-700 hover:underline"
+                    class="inline-flex items-center gap-1.5 text-brand-800 hover:text-brand-950"
                     @click="startEdit(user)"
                   >
+                    <Pencil :size="14" />
                     {{ t('admin.users.edit') }}
                   </button>
                   <button
                     type="button"
-                    class="rounded px-2 py-1 text-red-700 hover:underline"
+                    class="inline-flex items-center gap-1.5 text-red-700 hover:text-red-800"
                     @click="removeUser(user)"
                   >
+                    <Trash2 :size="14" />
                     {{ t('admin.users.delete') }}
                   </button>
                 </div>

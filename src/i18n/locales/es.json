@@ -11,12 +11,26 @@
     "users": "Usuarios",
     "language": "Idioma"
   },
+  "footer": {
+    "rights": "Uso académico interno."
+  },
   "home": {
     "title": "Practica entrevistas técnicas desde tu navegador",
     "subtitle": "Un entorno de práctica con preguntas teóricas y ejercicios de programación para estudiantes de la carrera de Software.",
-    "start": "Comenzar a practicar"
+    "cta": "Iniciar sesión",
+    "note": "Acceso institucional. Usa tu cuenta para continuar.",
+    "modules": {
+      "title": "Módulos de la plataforma",
+      "frontend": "Frontend",
+      "frontendDesc": "Interfaz web para practicar y gestionar tu actividad.",
+      "backend": "Backend",
+      "backendDesc": "Servicios y validaciones de las sesiones de práctica.",
+      "database": "Base de datos",
+      "databaseDesc": "Persistencia de usuarios, preguntas y resultados."
+    }
   },
   "profile": {
+    "eyebrow": "Perfil",
     "title": "Mi perfil",
     "loading": "Cargando...",
     "error": "No se pudo cargar la información del perfil.",
@@ -63,7 +77,10 @@
       "title": "Iniciar sesión",
       "username": "Usuario o correo electrónico",
       "password": "Contraseña",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
       "submit": "Entrar",
+      "createAccount": "Crear cuenta",
       "noAccount": "¿No tienes una cuenta?",
       "forgotPassword": "¿Olvidaste tu contraseña?"
     },
@@ -74,13 +91,17 @@
       "username": "Nombre de usuario",
       "email": "Correo electrónico",
       "password": "Contraseña",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
       "submit": "Registrarme",
       "hasAccount": "¿Ya tienes una cuenta?",
+      "login": "Iniciar sesión",
       "success": "Registro exitoso. Revisa tu correo para verificar tu cuenta."
     },
     "verifyEmail": {
       "title": "Verificar correo electrónico",
       "verifying": "Verificando tu correo...",
+      "redirecting": "Serás redirigido en unos segundos.",
       "success": "Correo verificado correctamente. Ya puedes iniciar sesión.",
       "error": "No se pudo verificar el correo. El enlace puede ser inválido o haber expirado.",
       "missingToken": "No se recibió un token de verificación."
@@ -89,11 +110,14 @@
       "title": "Recuperar contraseña",
       "email": "Correo electrónico",
       "submit": "Enviar instrucciones",
+      "backToLogin": "Volver a iniciar sesión",
       "success": "Si el correo está registrado y verificado, recibirás instrucciones para recuperar tu contraseña."
     },
     "resetPassword": {
       "title": "Restablecer contraseña",
       "password": "Nueva contraseña",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
       "submit": "Guardar contraseña",
       "success": "Contraseña restablecida correctamente. Ahora puedes iniciar sesión.",
       "error": "No se pudo restablecer la contraseña. El enlace puede ser inválido o haber expirado.",
@@ -109,6 +133,7 @@
   "common": {
     "loading": "Cargando...",
     "backHome": "Volver al inicio",
-    "goLogin": "Ir a iniciar sesión"
+    "goLogin": "Ir a iniciar sesión",
+    "close": "Cerrar"
   }
 }
