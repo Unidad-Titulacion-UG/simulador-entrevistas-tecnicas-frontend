@@ -1,8 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
+import { BookOpen, Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
 import { Toaster } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -69,6 +69,14 @@ onMounted(async () => {
             >
               <Users :size="16" />
               <span class="sm:inline">{{ t('nav.users') }}</span>
+            </RouterLink>
+            <RouterLink
+              v-if="auth.user?.role === 'admin'"
+              to="/administracion/preguntas"
+              class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800 sm:justify-start"
+            >
+              <BookOpen :size="16" />
+              <span class="sm:inline">{{ t('nav.questions') }}</span>
             </RouterLink>
             <RouterLink
               to="/perfil"
@@ -142,3 +150,4 @@ onMounted(async () => {
     <VerifyEmailModal />
   </div>
 </template>
+

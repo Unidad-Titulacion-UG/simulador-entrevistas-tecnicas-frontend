@@ -9,7 +9,8 @@
     "register": "Registrarse",
     "logout": "Cerrar sesión",
     "users": "Usuarios",
-    "language": "Idioma"
+    "language": "Idioma",
+    "questions": "Preguntas"
   },
   "footer": {
     "rights": "Uso académico interno."
@@ -70,6 +71,101 @@
         "admin": "Administrador",
         "student": "Estudiante"
       }
+    },
+    "questions": {
+      "eyebrow": "Banco de preguntas",
+      "title": "Gestion de preguntas teoricas",
+      "description": "Crea, edita, publica y organiza las preguntas teoricas del simulador.",
+      "create": "Nueva pregunta",
+      "edit": "Editar pregunta",
+      "formDescription": "Completa la informacion general y la configuracion segun el tipo de pregunta.",
+      "loading": "Cargando preguntas...",
+      "empty": "No hay preguntas registradas.",
+      "error": "No se pudo completar la operacion.",
+      "saved": "Pregunta guardada correctamente.",
+      "saving": "Guardando...",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "confirmDelete": "¿Eliminar esta pregunta? Los registros historicos se conservaran.",
+      "configuration": "Configuracion de la pregunta",
+      "configurationHint": "La configuracion debe corresponder al tipo seleccionado.",
+      "filters": {
+        "search": "Buscar",
+        "searchPlaceholder": "Buscar por titulo",
+        "all": "Todos",
+        "includeDeleted": "Mostrar eliminadas",
+        "apply": "Aplicar filtros"
+      },
+      "columns": {
+        "title": "Titulo",
+        "area": "Area",
+        "difficulty": "Nivel",
+        "type": "Tipo",
+        "score": "Puntaje",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "fields": {
+        "title": "Titulo",
+        "statement": "Enunciado",
+        "area": "Area",
+        "difficulty": "Nivel de dificultad",
+        "type": "Tipo de pregunta",
+        "timeLimit": "Tiempo limite (seg)",
+        "totalScore": "Puntaje total",
+        "explanation": "Explicacion de la respuesta correcta",
+        "status": "Estado",
+        "score": "Puntaje",
+        "correctAnswer": "Respuesta correcta"
+      },
+      "areas": {
+        "fundamentos_desarrollo_web": "Fundamentos de desarrollo web",
+        "logica_programacion": "Logica de programacion",
+        "bases_de_datos": "Bases de datos"
+      },
+      "difficulties": {
+        "junior": "Junior",
+        "semi_senior": "Semi Senior",
+        "senior": "Senior"
+      },
+      "types": {
+        "true_false": "Verdadero o falso",
+        "single_choice": "Seleccion unica",
+        "multiple_choice": "Seleccion multiple",
+        "fill_blanks": "Completar espacios",
+        "matching": "Relacionar columnas",
+        "ordering": "Ordenar elementos",
+        "code_prediction": "Predecir resultado del codigo"
+      },
+      "statuses": {
+        "draft": "Borrador",
+        "published": "Publicado",
+        "inactive": "Inactivo"
+      },
+      "actions": {
+        "edit": "Editar",
+        "duplicate": "Duplicar",
+        "publish": "Publicar",
+        "deactivate": "Desactivar",
+        "delete": "Eliminar",
+        "restore": "Restaurar"
+      },
+      "true": "Verdadero",
+      "false": "Falso",
+      "correct": "Correcta",
+      "optionText": "Texto de la opcion",
+      "addOption": "Agregar opcion",
+      "remove": "Quitar",
+      "singleChoiceHint": "La opcion correcta recibe el puntaje total; las demas deben valer 0.",
+      "multipleChoiceHint": "Marca las opciones correctas y asigna puntajes. La suma de las correctas debe ser igual al puntaje total.",
+      "blank": "Espacio",
+      "addBlank": "Agregar espacio",
+      "addPair": "Agregar par",
+      "leftColumn": "Elemento columna A",
+      "rightColumn": "Elemento columna B",
+      "addItem": "Agregar elemento",
+      "orderItem": "Elemento en orden correcto",
+      "orderingHint": "Registra los elementos en el orden correcto."
     }
   },
   "auth": {
