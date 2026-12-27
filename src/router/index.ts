@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+﻿import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 
@@ -72,6 +72,12 @@ const router = createRouter({
       path: '/administracion/usuarios',
       name: 'admin-users',
       component: () => import('@/views/admin/UsersView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/administracion/preguntas',
+      name: 'admin-questions',
+      component: () => import('@/views/admin/QuestionsView.vue'),
       meta: { requiresAuth: true, requiresAdmin: true },
     },
     {

@@ -9,7 +9,8 @@
     "register": "Sign up",
     "logout": "Sign out",
     "users": "Users",
-    "language": "Language"
+    "language": "Language",
+    "questions": "Questions"
   },
   "footer": {
     "rights": "Internal academic use."
@@ -70,6 +71,101 @@
         "admin": "Administrator",
         "student": "Student"
       }
+    },
+    "questions": {
+      "eyebrow": "Question bank",
+      "title": "Theoretical question management",
+      "description": "Create, edit, publish, and organize the simulator's theoretical questions.",
+      "create": "New question",
+      "edit": "Edit question",
+      "formDescription": "Complete the general information and the configuration for the selected question type.",
+      "loading": "Loading questions...",
+      "empty": "No questions found.",
+      "error": "The operation could not be completed.",
+      "saved": "Question saved successfully.",
+      "saving": "Saving...",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete this question? Historical records will be preserved.",
+      "configuration": "Question configuration",
+      "configurationHint": "The configuration must match the selected question type.",
+      "filters": {
+        "search": "Search",
+        "searchPlaceholder": "Search by title",
+        "all": "All",
+        "includeDeleted": "Show deleted",
+        "apply": "Apply filters"
+      },
+      "columns": {
+        "title": "Title",
+        "area": "Area",
+        "difficulty": "Level",
+        "type": "Type",
+        "score": "Score",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "fields": {
+        "title": "Title",
+        "statement": "Statement",
+        "area": "Area",
+        "difficulty": "Difficulty level",
+        "type": "Question type",
+        "timeLimit": "Time limit (sec)",
+        "totalScore": "Total score",
+        "explanation": "Correct answer explanation",
+        "status": "Status",
+        "score": "Score",
+        "correctAnswer": "Correct answer"
+      },
+      "areas": {
+        "fundamentos_desarrollo_web": "Web development fundamentals",
+        "logica_programacion": "Programming logic",
+        "bases_de_datos": "Databases"
+      },
+      "difficulties": {
+        "junior": "Junior",
+        "semi_senior": "Semi-senior",
+        "senior": "Senior"
+      },
+      "types": {
+        "true_false": "True or false",
+        "single_choice": "Single choice",
+        "multiple_choice": "Multiple choice",
+        "fill_blanks": "Fill in the blanks",
+        "matching": "Match columns",
+        "ordering": "Order items",
+        "code_prediction": "Predict code output"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "inactive": "Inactive"
+      },
+      "actions": {
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "publish": "Publish",
+        "deactivate": "Deactivate",
+        "delete": "Delete",
+        "restore": "Restore"
+      },
+      "true": "True",
+      "false": "False",
+      "correct": "Correct",
+      "optionText": "Option text",
+      "addOption": "Add option",
+      "remove": "Remove",
+      "singleChoiceHint": "The correct option receives the full score; the others must be 0.",
+      "multipleChoiceHint": "Mark the correct options and assign scores. The sum of correct option scores must equal the total score.",
+      "blank": "Blank",
+      "addBlank": "Add blank",
+      "addPair": "Add pair",
+      "leftColumn": "Column A item",
+      "rightColumn": "Column B item",
+      "addItem": "Add item",
+      "orderItem": "Item in correct order",
+      "orderingHint": "Enter the items in the correct order."
     }
   },
   "auth": {

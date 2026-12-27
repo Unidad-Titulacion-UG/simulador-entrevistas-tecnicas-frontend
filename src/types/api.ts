@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'student'
+﻿export type UserRole = 'admin' | 'student'
 
 export interface AuthenticatedUser {
   id: number
@@ -48,4 +48,59 @@ export interface UserUpdateRequest {
   last_name?: string
   username?: string
   role?: UserRole
+}
+
+export type QuestionArea = 'fundamentos_desarrollo_web' | 'logica_programacion' | 'bases_de_datos'
+export type QuestionDifficulty = 'junior' | 'semi_senior' | 'senior'
+export type QuestionType =
+  | 'true_false'
+  | 'single_choice'
+  | 'multiple_choice'
+  | 'fill_blanks'
+  | 'matching'
+  | 'ordering'
+  | 'code_prediction'
+export type QuestionStatus = 'draft' | 'published' | 'inactive'
+
+export interface Question {
+  id: number
+  title: string
+  statement: string
+  area: QuestionArea
+  difficulty: QuestionDifficulty
+  question_type: QuestionType
+  time_limit_seconds: number
+  total_score: number
+  explanation: string
+  configuration: Record<string, unknown>
+  status: QuestionStatus
+}
+
+export interface QuestionListItem {
+  id: number
+  title: string
+  area: QuestionArea
+  difficulty: QuestionDifficulty
+  question_type: QuestionType
+  status: QuestionStatus
+  total_score: number
+  time_limit_seconds: number
+}
+
+export interface QuestionPayload {
+  title: string
+  statement: string
+  area: QuestionArea
+  difficulty: QuestionDifficulty
+  question_type: QuestionType
+  time_limit_seconds: number
+  total_score: number
+  explanation: string
+  configuration: Record<string, unknown>
+}
+
+export interface QuestionMessageResponse {
+  message: string
+  code: string
+  question: Question
 }
