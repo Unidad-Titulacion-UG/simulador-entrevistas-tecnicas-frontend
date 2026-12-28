@@ -28,6 +28,35 @@
       "backendDesc": "Services and validations for practice sessions.",
       "database": "Database",
       "databaseDesc": "Persistence for users, questions and results."
+    },
+    "highlights": {
+      "title": "What you can do in the simulator",
+      "items": {
+        "execute": {
+          "title": "Run code in your browser",
+          "description": "Test your solutions with automatic checks without installing any tools."
+        },
+        "questions": {
+          "title": "Questions by area and level",
+          "description": "Practice web development, programming logic, and databases at your level."
+        },
+        "time": {
+          "title": "Time limit per activity",
+          "description": "Each question and exercise has its own timer to simulate a real interview."
+        },
+        "random": {
+          "title": "Random sessions without repeats",
+          "description": "Every interview combines published content in a different way."
+        },
+        "scoring": {
+          "title": "Automatic scoring",
+          "description": "Get scores per answer and check criteria when you finish."
+        },
+        "history": {
+          "title": "Interview history",
+          "description": "Review results, answers, and progress from your previous sessions."
+        }
+      }
     }
   },
   "profile": {

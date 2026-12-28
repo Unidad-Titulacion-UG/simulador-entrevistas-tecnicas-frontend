@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
 import { Toaster } from 'vue-sonner'
@@ -17,6 +17,7 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const ui = useUiStore()
 const router = useRouter()
+const route = useRoute()
 
 async function handleLogout(): Promise<void> {
   auth.logout()
@@ -116,7 +117,7 @@ onMounted(async () => {
       </nav>
     </header>
 
-    <div class="flex-1">
+    <div class="flex-1" :class="{ 'flex flex-col justify-center': route.meta.centerContent }">
       <RouterView />
     </div>
 
