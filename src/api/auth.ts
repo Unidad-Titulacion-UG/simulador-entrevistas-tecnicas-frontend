@@ -38,6 +38,13 @@ export const authApi = {
     return data
   },
 
+  async verifyResetToken(token: string): Promise<{ valid: boolean }> {
+    const { data } = await apiClient.post<{ valid: boolean }>('/auth/verify-reset-token', {
+      token,
+    })
+    return data
+  },
+
   async resetPassword(
     token: string,
     newPassword: string,

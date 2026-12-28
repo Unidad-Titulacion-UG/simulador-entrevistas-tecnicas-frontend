@@ -247,6 +247,9 @@
     },
     "resetPassword": {
       "title": "Restablecer contraseña",
+      "verifying": "Verificando el enlace...",
+      "verified": "Enlace verificado correctamente. Ya puedes restablecer tu contraseña.",
+      "redirecting": "Serás redirigido en unos segundos.",
       "password": "Nueva contraseña",
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña",

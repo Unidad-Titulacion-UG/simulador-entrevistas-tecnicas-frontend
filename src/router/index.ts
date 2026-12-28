@@ -61,7 +61,14 @@ const router = createRouter({
     {
       path: '/reset-password',
       name: 'reset-password',
-      component: () => import('@/views/ResetPasswordView.vue'),
+      redirect: (to) => {
+        const ui = useUiStore()
+        const token = to.query.token
+        if (typeof token === 'string' && token) {
+          ui.openResetPasswordModal(token)
+        }
+        return { name: 'home', query: {}, hash: '' }
+      },
     },
     {
       path: '/perfil',

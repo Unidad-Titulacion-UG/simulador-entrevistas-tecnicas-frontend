@@ -247,6 +247,9 @@
     },
     "resetPassword": {
       "title": "Reset password",
+      "verifying": "Verifying the link...",
+      "verified": "Link verified successfully. You can now reset your password.",
+      "redirecting": "You will be redirected in a few seconds.",
       "password": "New password",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
