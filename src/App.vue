@@ -11,6 +11,7 @@ import LoginForm from '@/components/LoginForm.vue'
 import RegisterForm from '@/components/RegisterForm.vue'
 import ForgotPasswordForm from '@/components/ForgotPasswordForm.vue'
 import VerifyEmailModal from '@/components/VerifyEmailModal.vue'
+import ResetPasswordModal from '@/components/ResetPasswordModal.vue'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 
 const { t } = useI18n()
@@ -149,6 +150,6 @@ onMounted(async () => {
     </AuthModal>
 
     <VerifyEmailModal />
+    <ResetPasswordModal />
   </div>
 </template>
-

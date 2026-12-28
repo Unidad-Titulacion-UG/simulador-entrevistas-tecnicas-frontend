@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, Mail, Send } from '@lucide/vue'
@@ -19,6 +19,7 @@ async function handleSubmit(): Promise<void> {
     const response = await authApi.forgotPassword(email.value)
     toast.success(getSuccessMessage(response, t('auth.forgotPassword.success')))
     email.value = ''
+    ui.closeAuthModal()
   } catch (error: unknown) {
     toast.error(getErrorMessage(error, t('auth.errors.generic')))
   } finally {
