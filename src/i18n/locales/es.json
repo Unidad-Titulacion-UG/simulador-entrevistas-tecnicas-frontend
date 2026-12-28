@@ -28,6 +28,35 @@
       "backendDesc": "Servicios y validaciones de las sesiones de práctica.",
       "database": "Base de datos",
       "databaseDesc": "Persistencia de usuarios, preguntas y resultados."
+    },
+    "highlights": {
+      "title": "Lo que puedes hacer en el simulador",
+      "items": {
+        "execute": {
+          "title": "Ejecuta código desde el navegador",
+          "description": "Prueba tus soluciones con comprobaciones automáticas sin instalar herramientas."
+        },
+        "questions": {
+          "title": "Preguntas por área y nivel",
+          "description": "Practica desarrollo web, lógica de programación y bases de datos según tu nivel."
+        },
+        "time": {
+          "title": "Tiempo límite por actividad",
+          "description": "Cada pregunta y ejercicio tiene su propio cronómetro para simular una entrevista."
+        },
+        "random": {
+          "title": "Sesiones aleatorias sin repetición",
+          "description": "Cada entrevista combina contenido publicado de forma distinta."
+        },
+        "scoring": {
+          "title": "Evaluación automática",
+          "description": "Obtén puntajes por respuesta y criterios de comprobación al finalizar."
+        },
+        "history": {
+          "title": "Historial de tus entrevistas",
+          "description": "Consulta resultados, respuestas y progreso de tus sesiones anteriores."
+        }
+      }
     }
   },
   "profile": {
