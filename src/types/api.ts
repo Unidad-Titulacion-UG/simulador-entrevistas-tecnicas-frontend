@@ -41,6 +41,7 @@ export interface ManagedUser extends AuthenticatedUser {
   last_login_at: string | null
   created_at: string
   updated_at: string
+  deleted_at: string | null
 }
 
 export interface UserUpdateRequest {
