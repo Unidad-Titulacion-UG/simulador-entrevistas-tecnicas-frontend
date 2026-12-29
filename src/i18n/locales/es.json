@@ -74,12 +74,11 @@
   "admin": {
     "users": {
       "title": "Administración de usuarios",
-      "description": "Consulta, edita y elimina las cuentas registradas en la aplicación.",
+      "description": "Consulta, edita y cambia el estado de las cuentas registradas en la aplicacion.",
       "loading": "Cargando usuarios...",
       "empty": "No hay usuarios registrados.",
       "error": "No se pudo cargar la lista de usuarios.",
       "updated": "Usuario actualizado correctamente.",
-      "deleted": "Usuario eliminado correctamente.",
       "columns": {
         "name": "Nombre",
         "username": "Usuario",
@@ -93,13 +92,32 @@
       "edit": "Editar",
       "cancel": "Cancelar",
       "save": "Guardar",
-      "delete": "Eliminar",
-      "confirmDelete": "¿Eliminar al usuario {username}?",
-      "cannotDeleteSelf": "No puedes eliminar tu propia cuenta.",
       "roles": {
         "admin": "Administrador",
         "student": "Estudiante"
-      }
+      },
+      "editTitle": "Editar usuario",
+      "search": "Buscar",
+      "searchPlaceholder": "Buscar por nombre, usuario o correo",
+      "roleFilter": "Rol",
+      "statusFilter": "Estado",
+      "allRoles": "Todos",
+      "allStatuses": "Todos",
+      "active": "Habilitado",
+      "inactive": "Deshabilitado",
+      "enable": "Habilitar",
+      "disable": "Deshabilitar",
+      "enabled": "Usuario habilitado correctamente.",
+      "disabled": "Usuario deshabilitado correctamente.",
+      "cannotDisableSelf": "No puedes deshabilitar tu propia cuenta.",
+      "confirmDisable": "Deshabilitar al usuario {username}?",
+      "confirmEnable": "Habilitar al usuario {username}?",
+      "email": "Correo electronico",
+      "saveChanges": "Guardar cambios",
+      "newUser": "Nuevo usuario",
+      "createTitle": "Crear usuario",
+      "create": "Crear usuario",
+      "created": "Usuario creado correctamente."
     },
     "questions": {
       "eyebrow": "Banco de preguntas",

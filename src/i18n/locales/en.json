@@ -74,12 +74,11 @@
   "admin": {
     "users": {
       "title": "User management",
-      "description": "View, edit and delete accounts registered in the application.",
+      "description": "View, edit and change the status of accounts registered in the application.",
       "loading": "Loading users...",
       "empty": "No users registered yet.",
       "error": "We couldn't load the user list.",
       "updated": "User updated successfully.",
-      "deleted": "User deleted successfully.",
       "columns": {
         "name": "Name",
         "username": "Username",
@@ -93,13 +92,32 @@
       "edit": "Edit",
       "cancel": "Cancel",
       "save": "Save",
-      "delete": "Delete",
-      "confirmDelete": "Delete user {username}?",
-      "cannotDeleteSelf": "You cannot delete your own account.",
       "roles": {
         "admin": "Administrator",
         "student": "Student"
-      }
+      },
+      "editTitle": "Edit user",
+      "search": "Search",
+      "searchPlaceholder": "Search by name, username or email",
+      "roleFilter": "Role",
+      "statusFilter": "Status",
+      "allRoles": "All",
+      "allStatuses": "All",
+      "active": "Active",
+      "inactive": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "enabled": "User enabled successfully.",
+      "disabled": "User disabled successfully.",
+      "cannotDisableSelf": "You cannot disable your own account.",
+      "confirmDisable": "Disable user {username}?",
+      "confirmEnable": "Enable user {username}?",
+      "email": "Email",
+      "saveChanges": "Save changes",
+      "newUser": "New user",
+      "createTitle": "Create user",
+      "create": "Create user",
+      "created": "User created successfully."
     },
     "questions": {
       "eyebrow": "Question bank",
