@@ -23,6 +23,9 @@ import {
 import { toast } from 'vue-sonner'
 import { getErrorMessage, getSuccessMessage } from '@/api/errors'
 import { usersApi } from '@/api/users'
+import AppConfirmModal from '@/components/AppConfirmModal.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import { useNativeValidation } from '@/composables/useNativeValidation'
 import { useAuthStore } from '@/stores/auth'
 import type { ManagedUser, RegisterRequest, UserUpdateRequest } from '@/types/api'
 
@@ -35,6 +38,12 @@ const isSaving = ref(false)
 const editingUser = ref<ManagedUser | null>(null)
 const showCreateModal = ref(false)
 const showPassword = ref(false)
+const statusTarget = ref<ManagedUser | null>(null)
+
+const createFormRef = ref<HTMLFormElement | null>(null)
+const editFormRef = ref<HTMLFormElement | null>(null)
+const createValidation = useNativeValidation(createFormRef, t)
+const editValidation = useNativeValidation(editFormRef, t)
 
 const editForm = reactive<UserUpdateRequest>({})
 const createForm = reactive<RegisterRequest>({
@@ -50,6 +59,23 @@ const filters = reactive({
   role: '' as '' | 'admin' | 'student',
   status: '' as '' | 'active' | 'inactive',
 })
+
+const roleFilterOptions = computed(() => [
+  { value: '', label: t('admin.users.allRoles') },
+  { value: 'admin', label: t('admin.users.roles.admin') },
+  { value: 'student', label: t('admin.users.roles.student') },
+])
+
+const statusFilterOptions = computed(() => [
+  { value: '', label: t('admin.users.allStatuses') },
+  { value: 'active', label: t('admin.users.active') },
+  { value: 'inactive', label: t('admin.users.inactive') },
+])
+
+const roleOptions = computed(() => [
+  { value: 'student', label: t('admin.users.roles.student') },
+  { value: 'admin', label: t('admin.users.roles.admin') },
+])
 
 const passwordRules = computed(() => [
   { label: t('auth.register.passwordRules.minLength'), valid: createForm.password.length >= 8 },
@@ -80,6 +106,19 @@ const filteredUsers = computed(() => {
   })
 })
 
+const statusModalMessage = computed(() => {
+  if (!statusTarget.value) return ''
+  const isActive = statusTarget.value.deleted_at === null
+  return isActive
+    ? t('admin.users.confirmDisable', { username: statusTarget.value.username })
+    : t('admin.users.confirmEnable', { username: statusTarget.value.username })
+})
+
+const statusModalConfirmLabel = computed(() => {
+  if (!statusTarget.value) return t('common.confirm')
+  return statusTarget.value.deleted_at === null ? t('admin.users.disable') : t('admin.users.enable')
+})
+
 async function loadUsers(): Promise<void> {
   isLoading.value = true
 
@@ -98,10 +137,12 @@ function startEdit(user: ManagedUser): void {
   editForm.last_name = user.last_name
   editForm.username = user.username
   editForm.role = user.role === 'admin' ? 'admin' : 'student'
+  editValidation.clearErrors()
 }
 
 function closeEdit(): void {
   editingUser.value = null
+  editValidation.clearErrors()
 }
 
 function openCreate(): void {
@@ -111,16 +152,20 @@ function openCreate(): void {
   createForm.email = ''
   createForm.password = ''
   showPassword.value = false
+  createValidation.clearErrors()
   showCreateModal.value = true
 }
 
 function closeCreate(): void {
   showCreateModal.value = false
   showPassword.value = false
+  createValidation.clearErrors()
 }
 
 async function saveUser(): Promise<void> {
   if (!editingUser.value) return
+  editValidation.bindValidation()
+  if (!editFormRef.value?.reportValidity()) return
 
   isSaving.value = true
 
@@ -137,7 +182,8 @@ async function saveUser(): Promise<void> {
 }
 
 async function createUser(): Promise<void> {
-  if (!isPasswordValid.value) return
+  createValidation.bindValidation()
+  if (!createFormRef.value?.reportValidity() || !isPasswordValid.value) return
 
   isSaving.value = true
 
@@ -153,28 +199,35 @@ async function createUser(): Promise<void> {
   }
 }
 
-async function toggleUserStatus(user: ManagedUser): Promise<void> {
+function requestToggleUserStatus(user: ManagedUser): void {
   const isActive = user.deleted_at === null
-
   if (isActive && auth.user?.id === user.id) {
     toast.error(t('admin.users.cannotDisableSelf'))
     return
   }
+  statusTarget.value = user
+}
 
-  const confirmed = window.confirm(
-    isActive
-      ? t('admin.users.confirmDisable', { username: user.username })
-      : t('admin.users.confirmEnable', { username: user.username }),
-  )
+function closeStatusModal(): void {
+  if (isSaving.value) return
+  statusTarget.value = null
+}
 
-  if (!confirmed) return
+async function confirmToggleUserStatus(): Promise<void> {
+  if (!statusTarget.value) return
+  const user = statusTarget.value
+  const isActive = user.deleted_at === null
 
+  isSaving.value = true
   try {
     const updatedUser = await usersApi.updateStatus(user.id, !isActive)
     users.value = users.value.map((item) => (item.id === updatedUser.id ? updatedUser : item))
     toast.success(isActive ? t('admin.users.disabled') : t('admin.users.enabled'))
+    statusTarget.value = null
   } catch (error: unknown) {
     toast.error(getErrorMessage(error, t('admin.users.error')))
+  } finally {
+    isSaving.value = false
   }
 }
 
@@ -216,22 +269,14 @@ onMounted(loadUsers)
             />
           </div>
         </label>
-        <label>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.users.roleFilter') }}</span>
-          <select v-model="filters.role" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.users.allRoles') }}</option>
-            <option value="admin">{{ t('admin.users.roles.admin') }}</option>
-            <option value="student">{{ t('admin.users.roles.student') }}</option>
-          </select>
-        </label>
-        <label>
+          <AppSelect v-model="filters.role" :options="roleFilterOptions" />
+        </div>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.users.statusFilter') }}</span>
-          <select v-model="filters.status" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.users.allStatuses') }}</option>
-            <option value="active">{{ t('admin.users.active') }}</option>
-            <option value="inactive">{{ t('admin.users.inactive') }}</option>
-          </select>
-        </label>
+          <AppSelect v-model="filters.status" :options="statusFilterOptions" />
+        </div>
       </div>
     </section>
 
@@ -303,7 +348,7 @@ onMounted(loadUsers)
                       ? 'border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50'
                       : 'border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
                   "
-                  @click="toggleUserStatus(user)"
+                  @click="requestToggleUserStatus(user)"
                 >
                   <UserCheck v-if="user.deleted_at" :size="14" />
                   <UserX v-else :size="14" />
@@ -338,21 +383,23 @@ onMounted(loadUsers)
             </button>
           </div>
 
-          <form class="space-y-3 sm:space-y-4" @submit.prevent="saveUser">
+          <form ref="editFormRef" novalidate class="space-y-3 sm:space-y-4" @submit.prevent="saveUser">
             <div class="grid gap-4 sm:grid-cols-2">
               <label class="block">
                 <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
                   <User :size="15" class="text-brand-800" />
                   {{ t('auth.register.name') }}
                 </span>
-                <input v-model="editForm.name" type="text" required class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model="editForm.name" name="name" type="text" required minlength="2" pattern=".*\S.*" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="editValidation.clearFieldError('name')" />
+                <p v-if="editValidation.fieldErrors.value.name" class="mt-1.5 text-xs text-red-700">{{ editValidation.fieldErrors.value.name }}</p>
               </label>
               <label class="block">
                 <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
                   <User :size="15" class="text-brand-800" />
                   {{ t('auth.register.lastName') }}
                 </span>
-                <input v-model="editForm.last_name" type="text" required class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model="editForm.last_name" name="last_name" type="text" required minlength="2" pattern=".*\S.*" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="editValidation.clearFieldError('last_name')" />
+                <p v-if="editValidation.fieldErrors.value.last_name" class="mt-1.5 text-xs text-red-700">{{ editValidation.fieldErrors.value.last_name }}</p>
               </label>
             </div>
 
@@ -361,7 +408,8 @@ onMounted(loadUsers)
                 <AtSign :size="15" class="text-brand-800" />
                 {{ t('auth.register.username') }}
               </span>
-              <input v-model="editForm.username" type="text" required minlength="3" autocomplete="username" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+              <input v-model="editForm.username" name="username" type="text" required minlength="3" autocomplete="username" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="editValidation.clearFieldError('username')" />
+              <p v-if="editValidation.fieldErrors.value.username" class="mt-1.5 text-xs text-red-700">{{ editValidation.fieldErrors.value.username }}</p>
             </label>
 
             <label class="block">
@@ -372,16 +420,13 @@ onMounted(loadUsers)
               <input :value="editingUser.email" type="email" disabled class="w-full border border-line bg-surface px-3 py-2 text-sm text-muted outline-none" />
             </label>
 
-            <label class="block">
+            <div class="block">
               <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
                 <Users :size="15" class="text-brand-800" />
                 {{ t('admin.users.columns.role') }}
               </span>
-              <select v-model="editForm.role" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500">
-                <option value="student">{{ t('admin.users.roles.student') }}</option>
-                <option value="admin">{{ t('admin.users.roles.admin') }}</option>
-              </select>
-            </label>
+              <AppSelect v-model="editForm.role!" :options="roleOptions" />
+            </div>
 
             <button type="submit" :disabled="isSaving" class="inline-flex w-full items-center justify-center gap-2 bg-brand-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50">
               <Save :size="16" />
@@ -414,21 +459,23 @@ onMounted(loadUsers)
             </button>
           </div>
 
-          <form class="space-y-3 sm:space-y-4" @submit.prevent="createUser">
+          <form ref="createFormRef" novalidate class="space-y-3 sm:space-y-4" @submit.prevent="createUser">
             <div class="grid gap-4 sm:grid-cols-2">
               <label class="block">
                 <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
                   <User :size="15" class="text-brand-800" />
                   {{ t('auth.register.name') }}
                 </span>
-                <input v-model="createForm.name" type="text" required class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model="createForm.name" name="name" type="text" required minlength="2" pattern=".*\S.*" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="createValidation.clearFieldError('name')" />
+                <p v-if="createValidation.fieldErrors.value.name" class="mt-1.5 text-xs text-red-700">{{ createValidation.fieldErrors.value.name }}</p>
               </label>
               <label class="block">
                 <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
                   <User :size="15" class="text-brand-800" />
                   {{ t('auth.register.lastName') }}
                 </span>
-                <input v-model="createForm.last_name" type="text" required class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model="createForm.last_name" name="last_name" type="text" required minlength="2" pattern=".*\S.*" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="createValidation.clearFieldError('last_name')" />
+                <p v-if="createValidation.fieldErrors.value.last_name" class="mt-1.5 text-xs text-red-700">{{ createValidation.fieldErrors.value.last_name }}</p>
               </label>
             </div>
 
@@ -437,7 +484,8 @@ onMounted(loadUsers)
                 <AtSign :size="15" class="text-brand-800" />
                 {{ t('auth.register.username') }}
               </span>
-              <input v-model="createForm.username" type="text" required minlength="3" autocomplete="username" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+              <input v-model="createForm.username" name="username" type="text" required minlength="3" autocomplete="username" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="createValidation.clearFieldError('username')" />
+              <p v-if="createValidation.fieldErrors.value.username" class="mt-1.5 text-xs text-red-700">{{ createValidation.fieldErrors.value.username }}</p>
             </label>
 
             <label class="block">
@@ -445,7 +493,8 @@ onMounted(loadUsers)
                 <Mail :size="15" class="text-brand-800" />
                 {{ t('auth.register.email') }}
               </span>
-              <input v-model="createForm.email" type="email" required autocomplete="email" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" />
+              <input v-model="createForm.email" name="email" type="email" required autocomplete="email" class="w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand-500" @input="createValidation.clearFieldError('email')" />
+              <p v-if="createValidation.fieldErrors.value.email" class="mt-1.5 text-xs text-red-700">{{ createValidation.fieldErrors.value.email }}</p>
             </label>
 
             <label class="block">
@@ -456,10 +505,12 @@ onMounted(loadUsers)
               <div class="relative">
                 <input
                   v-model="createForm.password"
+                  name="password"
                   :type="showPassword ? 'text' : 'password'"
                   required
                   autocomplete="new-password"
                   class="w-full border border-line bg-white px-3 py-2 pr-10 text-sm outline-none focus:border-brand-500"
+                  @input="createValidation.clearFieldError('password')"
                 />
                 <button
                   type="button"
@@ -471,6 +522,7 @@ onMounted(loadUsers)
                   <Eye v-else :size="16" />
                 </button>
               </div>
+              <p v-if="createValidation.fieldErrors.value.password" class="mt-1.5 text-xs text-red-700">{{ createValidation.fieldErrors.value.password }}</p>
             </label>
 
             <div class="-mt-2 border border-line bg-surface px-3 py-2.5">
@@ -496,5 +548,15 @@ onMounted(loadUsers)
         </div>
       </div>
     </Teleport>
+
+    <AppConfirmModal
+      :open="statusTarget !== null"
+      :title="t('admin.users.confirmStatusTitle')"
+      :message="statusModalMessage"
+      :confirm-label="statusModalConfirmLabel"
+      :loading="isSaving"
+      @cancel="closeStatusModal"
+      @confirm="confirmToggleUserStatus"
+    />
   </main>
 </template>

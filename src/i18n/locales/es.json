@@ -117,7 +117,8 @@
       "newUser": "Nuevo usuario",
       "createTitle": "Crear usuario",
       "create": "Crear usuario",
-      "created": "Usuario creado correctamente."
+      "created": "Usuario creado correctamente.",
+      "confirmStatusTitle": "Confirmar accion"
     },
     "questions": {
       "eyebrow": "Banco de preguntas",
@@ -287,6 +288,18 @@
     "loading": "Cargando...",
     "backHome": "Volver al inicio",
     "goLogin": "Ir a iniciar sesión",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
+  },
+  "validation": {
+    "required": "Este campo es obligatorio.",
+    "email": "Ingresa un correo electronico valido.",
+    "minLength": "Debe tener al menos {min} caracteres.",
+    "maxLength": "No puede superar los {max} caracteres.",
+    "minValue": "El valor debe ser mayor o igual a {min}.",
+    "maxValue": "El valor debe ser menor o igual a {max}.",
+    "invalid": "El valor ingresado no es valido.",
+    "blank": "Este campo no puede quedar en blanco."
   }
 }
