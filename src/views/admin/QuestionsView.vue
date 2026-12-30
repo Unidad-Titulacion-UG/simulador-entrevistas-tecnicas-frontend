@@ -1,11 +1,14 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, Copy, Pencil, Plus, RotateCcw, Save, Search, Trash2, Upload, X, XCircle } from '@lucide/vue'
 import AlertMessage from '@/components/AlertMessage.vue'
+import AppConfirmModal from '@/components/AppConfirmModal.vue'
+import AppSelect from '@/components/AppSelect.vue'
+import { useNativeValidation } from '@/composables/useNativeValidation'
 import { getErrorMessage } from '@/api/errors'
 import { questionsApi } from '@/api/questions'
-import type { Question, QuestionArea, QuestionDifficulty, QuestionListItem, QuestionPayload, QuestionStatus, QuestionType } from '@/types/api'
+import type { QuestionArea, QuestionDifficulty, QuestionListItem, QuestionPayload, QuestionStatus, QuestionType } from '@/types/api'
 
 const { t } = useI18n()
 
@@ -16,6 +19,9 @@ const errorMessage = ref('')
 const successMessage = ref('')
 const showForm = ref(false)
 const editingId = ref<number | null>(null)
+const confirmAction = ref<{ message: string; run: () => Promise<{ message: string }> } | null>(null)
+const formRef = ref<HTMLFormElement | null>(null)
+const formValidation = useNativeValidation(formRef, t)
 
 const filters = reactive({
   search: '',
@@ -67,6 +73,18 @@ function emptyForm(): QuestionPayload {
 
 const config = computed(() => form.configuration as any)
 
+const areaFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...areaOptions.map((area) => ({ value: area, label: t(`admin.questions.areas.${area}`) }))])
+const difficultyFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...difficultyOptions.map((d) => ({ value: d, label: t(`admin.questions.difficulties.${d}`) }))])
+const typeFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...typeOptions.map((type) => ({ value: type, label: t(`admin.questions.types.${type}`) }))])
+const statusFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...statusOptions.map((s) => ({ value: s, label: t(`admin.questions.statuses.${s}`) }))])
+const areaFormOptions = computed(() => areaOptions.map((area) => ({ value: area, label: t(`admin.questions.areas.${area}`) })))
+const difficultyFormOptions = computed(() => difficultyOptions.map((d) => ({ value: d, label: t(`admin.questions.difficulties.${d}`) })))
+const typeFormOptions = computed(() => typeOptions.map((type) => ({ value: type, label: t(`admin.questions.types.${type}`) })))
+const trueFalseOptions = computed(() => [
+  { value: 'true', label: t('admin.questions.true') },
+  { value: 'false', label: t('admin.questions.false') },
+])
+
 function clearMessages() {
   errorMessage.value = ''
   successMessage.value = ''
@@ -99,6 +117,7 @@ function openCreate() {
   clearMessages()
   Object.assign(form, emptyForm())
   editingId.value = null
+  formValidation.clearErrors()
   showForm.value = true
 }
 
@@ -118,6 +137,7 @@ async function openEdit(item: QuestionListItem) {
       explanation: q.explanation,
       configuration: JSON.parse(JSON.stringify(q.configuration)),
     })
+    formValidation.clearErrors()
     showForm.value = true
   } catch (error) {
     errorMessage.value = getErrorMessage(error, t('admin.questions.error'))
@@ -127,6 +147,7 @@ async function openEdit(item: QuestionListItem) {
 function closeForm() {
   showForm.value = false
   editingId.value = null
+  formValidation.clearErrors()
 }
 
 function normalizePayload(): QuestionPayload {
@@ -137,7 +158,7 @@ function normalizePayload(): QuestionPayload {
     options.forEach((o, i) => (o.score = i === correct ? payload.total_score : 0))
   }
   if (payload.question_type === 'true_false') {
-    ;(payload.configuration as any).correct_answer = Boolean((payload.configuration as any).correct_answer)
+    ;(payload.configuration as any).correct_answer = String((payload.configuration as any).correct_answer) === 'true' || (payload.configuration as any).correct_answer === true
   }
   if (payload.question_type === 'multiple_choice') {
     const correct = ((payload.configuration as any).correct_options as number[]).map(Number)
@@ -153,6 +174,8 @@ function normalizePayload(): QuestionPayload {
 }
 
 async function saveQuestion() {
+  formValidation.bindValidation()
+  if (!formRef.value?.reportValidity()) return
   isSaving.value = true
   clearMessages()
   try {
@@ -170,8 +193,15 @@ async function saveQuestion() {
   }
 }
 
-async function runAction(action: () => Promise<{ message: string }>, confirmText?: string) {
-  if (confirmText && !window.confirm(confirmText)) return
+function requestAction(action: () => Promise<{ message: string }>, confirmText?: string) {
+  if (!confirmText) {
+    void executeAction(action)
+    return
+  }
+  confirmAction.value = { message: confirmText, run: action }
+}
+
+async function executeAction(action: () => Promise<{ message: string }>) {
   clearMessages()
   try {
     const response = await action()
@@ -180,6 +210,13 @@ async function runAction(action: () => Promise<{ message: string }>, confirmText
   } catch (error) {
     errorMessage.value = getErrorMessage(error, t('admin.questions.error'))
   }
+}
+
+async function confirmPendingAction() {
+  if (!confirmAction.value) return
+  const action = confirmAction.value.run
+  confirmAction.value = null
+  await executeAction(action)
 }
 
 function addChoiceOption() { config.value.options.push({ text: '', score: 0 }) }
@@ -238,34 +275,22 @@ onMounted(loadQuestions)
             <input v-model="filters.search" class="w-full border border-line py-2 pr-3 pl-9 text-sm outline-none focus:border-brand-500" :placeholder="t('admin.questions.filters.searchPlaceholder')" @keyup.enter="loadQuestions" />
           </div>
         </label>
-        <label>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.questions.fields.area') }}</span>
-          <select v-model="filters.area" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.questions.filters.all') }}</option>
-            <option v-for="area in areaOptions" :key="area" :value="area">{{ t(`admin.questions.areas.${area}`) }}</option>
-          </select>
-        </label>
-        <label>
+          <AppSelect v-model="filters.area" :options="areaFilterOptions" />
+        </div>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.questions.fields.difficulty') }}</span>
-          <select v-model="filters.difficulty" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.questions.filters.all') }}</option>
-            <option v-for="d in difficultyOptions" :key="d" :value="d">{{ t(`admin.questions.difficulties.${d}`) }}</option>
-          </select>
-        </label>
-        <label>
+          <AppSelect v-model="filters.difficulty" :options="difficultyFilterOptions" />
+        </div>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.questions.fields.type') }}</span>
-          <select v-model="filters.question_type" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.questions.filters.all') }}</option>
-            <option v-for="type in typeOptions" :key="type" :value="type">{{ t(`admin.questions.types.${type}`) }}</option>
-          </select>
-        </label>
-        <label>
+          <AppSelect v-model="filters.question_type" :options="typeFilterOptions" />
+        </div>
+        <div>
           <span class="mb-1 block text-xs font-medium text-muted">{{ t('admin.questions.fields.status') }}</span>
-          <select v-model="filters.status" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-            <option value="">{{ t('admin.questions.filters.all') }}</option>
-            <option v-for="s in statusOptions" :key="s" :value="s">{{ t(`admin.questions.statuses.${s}`) }}</option>
-          </select>
-        </label>
+          <AppSelect v-model="filters.status" :options="statusFilterOptions" />
+        </div>
       </div>
       <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
         <label class="inline-flex items-center gap-2 text-sm text-muted">
@@ -309,11 +334,11 @@ onMounted(loadQuestions)
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-2">
                 <button type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="openEdit(q)"><Pencil :size="13" />{{ t('admin.questions.actions.edit') }}</button>
-                <button type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="runAction(() => questionsApi.duplicate(q.id))"><Copy :size="13" />{{ t('admin.questions.actions.duplicate') }}</button>
-                <button v-if="q.status !== 'published'" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="runAction(() => questionsApi.publish(q.id))"><Upload :size="13" />{{ t('admin.questions.actions.publish') }}</button>
-                <button v-if="q.status === 'published'" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="runAction(() => questionsApi.deactivate(q.id))"><XCircle :size="13" />{{ t('admin.questions.actions.deactivate') }}</button>
-                <button v-if="!filters.include_deleted" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs text-red-700 hover:border-red-300" @click="runAction(() => questionsApi.remove(q.id), t('admin.questions.confirmDelete'))"><Trash2 :size="13" />{{ t('admin.questions.actions.delete') }}</button>
-                <button v-else type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="runAction(() => questionsApi.restore(q.id))"><RotateCcw :size="13" />{{ t('admin.questions.actions.restore') }}</button>
+                <button type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="requestAction(() => questionsApi.duplicate(q.id))"><Copy :size="13" />{{ t('admin.questions.actions.duplicate') }}</button>
+                <button v-if="q.status !== 'published'" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="requestAction(() => questionsApi.publish(q.id))"><Upload :size="13" />{{ t('admin.questions.actions.publish') }}</button>
+                <button v-if="q.status === 'published'" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="requestAction(() => questionsApi.deactivate(q.id))"><XCircle :size="13" />{{ t('admin.questions.actions.deactivate') }}</button>
+                <button v-if="!filters.include_deleted" type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs text-red-700 hover:border-red-300" @click="requestAction(() => questionsApi.remove(q.id), t('admin.questions.confirmDelete'))"><Trash2 :size="13" />{{ t('admin.questions.actions.delete') }}</button>
+                <button v-else type="button" class="inline-flex items-center gap-1 border border-line px-2 py-1.5 text-xs hover:border-brand-300" @click="requestAction(() => questionsApi.restore(q.id))"><RotateCcw :size="13" />{{ t('admin.questions.actions.restore') }}</button>
               </div>
             </td>
           </tr>
@@ -331,47 +356,46 @@ onMounted(loadQuestions)
           <button type="button" class="text-muted hover:text-ink" @click="closeForm"><X :size="18" /></button>
         </div>
 
-        <form class="space-y-4" @submit.prevent="saveQuestion">
+        <form ref="formRef" novalidate class="space-y-4" @submit.prevent="saveQuestion">
           <div class="grid gap-4 md:grid-cols-2">
             <label class="md:col-span-2">
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.title') }}</span>
-              <input v-model="form.title" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" />
+              <input v-model="form.title" name="title" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @input="formValidation.clearFieldError('title')" />
+              <p v-if="formValidation.fieldErrors.value.title" class="mt-1.5 text-xs text-red-700">{{ formValidation.fieldErrors.value.title }}</p>
             </label>
             <label class="md:col-span-2">
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.statement') }}</span>
-              <textarea v-model="form.statement" required rows="3" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500"></textarea>
+              <textarea v-model="form.statement" name="statement" required rows="3" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @input="formValidation.clearFieldError('statement')"></textarea>
+              <p v-if="formValidation.fieldErrors.value.statement" class="mt-1.5 text-xs text-red-700">{{ formValidation.fieldErrors.value.statement }}</p>
             </label>
-            <label>
+            <div>
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.area') }}</span>
-              <select v-model="form.area" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-                <option v-for="area in areaOptions" :key="area" :value="area">{{ t(`admin.questions.areas.${area}`) }}</option>
-              </select>
-            </label>
-            <label>
+              <AppSelect v-model="form.area" :options="areaFormOptions" />
+            </div>
+            <div>
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.difficulty') }}</span>
-              <select v-model="form.difficulty" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500">
-                <option v-for="d in difficultyOptions" :key="d" :value="d">{{ t(`admin.questions.difficulties.${d}`) }}</option>
-              </select>
-            </label>
-            <label>
+              <AppSelect v-model="form.difficulty" :options="difficultyFormOptions" />
+            </div>
+            <div>
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.type') }}</span>
-              <select v-model="form.question_type" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @change="onTypeChange">
-                <option v-for="type in typeOptions" :key="type" :value="type">{{ t(`admin.questions.types.${type}`) }}</option>
-              </select>
-            </label>
+              <AppSelect :model-value="form.question_type" :options="typeFormOptions" @update:model-value="(v) => { form.question_type = v as any; onTypeChange() }" />
+            </div>
             <div class="grid grid-cols-2 gap-4">
               <label>
                 <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.timeLimit') }}</span>
-                <input v-model.number="form.time_limit_seconds" type="number" min="1" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model.number="form.time_limit_seconds" name="time_limit_seconds" type="number" min="1" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @input="formValidation.clearFieldError('time_limit_seconds')" />
+                <p v-if="formValidation.fieldErrors.value.time_limit_seconds" class="mt-1.5 text-xs text-red-700">{{ formValidation.fieldErrors.value.time_limit_seconds }}</p>
               </label>
               <label>
                 <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.totalScore') }}</span>
-                <input v-model.number="form.total_score" type="number" min="0" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" />
+                <input v-model.number="form.total_score" name="total_score" type="number" min="0" required class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @input="formValidation.clearFieldError('total_score')" />
+                <p v-if="formValidation.fieldErrors.value.total_score" class="mt-1.5 text-xs text-red-700">{{ formValidation.fieldErrors.value.total_score }}</p>
               </label>
             </div>
             <label class="md:col-span-2">
               <span class="mb-1 block text-sm font-medium text-ink">{{ t('admin.questions.fields.explanation') }}</span>
-              <textarea v-model="form.explanation" required rows="3" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500"></textarea>
+              <textarea v-model="form.explanation" name="explanation" required rows="3" class="w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500" @input="formValidation.clearFieldError('explanation')"></textarea>
+              <p v-if="formValidation.fieldErrors.value.explanation" class="mt-1.5 text-xs text-red-700">{{ formValidation.fieldErrors.value.explanation }}</p>
             </label>
           </div>
 
@@ -380,11 +404,10 @@ onMounted(loadQuestions)
             <p class="mt-1 text-xs text-muted">{{ t('admin.questions.configurationHint') }}</p>
 
             <div v-if="form.question_type === 'true_false'" class="mt-4">
-              <label class="block text-sm font-medium text-ink">{{ t('admin.questions.fields.correctAnswer') }}</label>
-              <select v-model="config.correct_answer" class="mt-1 w-full border border-line px-3 py-2 text-sm outline-none focus:border-brand-500 md:w-64">
-                <option :value="true">{{ t('admin.questions.true') }}</option>
-                <option :value="false">{{ t('admin.questions.false') }}</option>
-              </select>
+              <span class="block text-sm font-medium text-ink">{{ t('admin.questions.fields.correctAnswer') }}</span>
+              <div class="mt-1 md:w-64">
+                <AppSelect :model-value="String(config.correct_answer)" :options="trueFalseOptions" @update:model-value="(v) => (config.correct_answer = v === 'true')" />
+              </div>
             </div>
 
             <div v-if="form.question_type === 'single_choice' || form.question_type === 'code_prediction'" class="mt-4 space-y-3">
@@ -461,5 +484,14 @@ onMounted(loadQuestions)
         </form>
       </div>
     </div>
+
+    <AppConfirmModal
+      :open="confirmAction !== null"
+      :title="t('admin.users.confirmStatusTitle')"
+      :message="confirmAction?.message ?? ''"
+      :confirm-label="t('common.confirm')"
+      @cancel="confirmAction = null"
+      @confirm="confirmPendingAction"
+    />
   </main>
 </template>

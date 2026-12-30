@@ -1,9 +1,10 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Circle, CircleCheck, Eye, EyeOff, KeyRound, Save } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { authApi, getErrorMessage, getSuccessMessage } from '@/api/auth'
+import { useNativeValidation } from '@/composables/useNativeValidation'
 import { useUiStore } from '@/stores/ui'
 
 const { t } = useI18n()
@@ -12,6 +13,8 @@ const ui = useUiStore()
 const password = ref('')
 const showPassword = ref(false)
 const isLoading = ref(false)
+const formRef = ref<HTMLFormElement | null>(null)
+const { fieldErrors, clearErrors, clearFieldError } = useNativeValidation(formRef, t)
 
 const passwordRules = computed(() => [
   { label: t('auth.register.passwordRules.minLength'), valid: password.value.length >= 8 },
@@ -25,7 +28,7 @@ const isPasswordValid = computed(() => passwordRules.value.every((rule) => rule.
 const canSubmit = computed(() => !isLoading.value && isPasswordValid.value)
 
 async function handleSubmit(): Promise<void> {
-  if (!isPasswordValid.value) return
+  if (!formRef.value?.reportValidity() || !isPasswordValid.value) return
 
   const token = ui.resetPasswordToken
   if (!token) {
@@ -41,6 +44,7 @@ async function handleSubmit(): Promise<void> {
     toast.success(getSuccessMessage(response, t('auth.resetPassword.success')))
     password.value = ''
     showPassword.value = false
+    clearErrors()
     ui.closeResetPasswordModal()
     ui.openAuthModal('login')
   } catch (error: unknown) {
@@ -52,7 +56,7 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <form class="space-y-4" @submit.prevent="handleSubmit">
+  <form ref="formRef" novalidate class="space-y-4" @submit.prevent="handleSubmit">
     <label class="block">
       <span class="mb-1.5 flex items-center gap-2 text-sm font-medium text-ink">
         <KeyRound :size="15" class="text-brand-800" />
@@ -61,10 +65,12 @@ async function handleSubmit(): Promise<void> {
       <div class="relative">
         <input
           v-model="password"
+          name="password"
           :type="showPassword ? 'text' : 'password'"
           required
           autocomplete="new-password"
           class="w-full border border-line bg-white px-3 py-2 pr-10 text-sm outline-none focus:border-brand-500"
+          @input="clearFieldError('password')"
         />
         <button
           type="button"
@@ -76,6 +82,7 @@ async function handleSubmit(): Promise<void> {
           <Eye v-else :size="16" />
         </button>
       </div>
+      <p v-if="fieldErrors.password" class="mt-1.5 text-xs text-red-700">{{ fieldErrors.password }}</p>
     </label>
 
     <div class="border border-line bg-surface px-3 py-2.5">
