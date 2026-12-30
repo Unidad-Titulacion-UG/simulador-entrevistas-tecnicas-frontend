@@ -74,7 +74,7 @@
   "admin": {
     "users": {
       "title": "Administración de usuarios",
-      "description": "Consulta, edita y cambia el estado de las cuentas registradas en la aplicacion.",
+      "description": "Consulta, edita y cambia el estado de las cuentas registradas en la aplicación.",
       "loading": "Cargando usuarios...",
       "empty": "No hay usuarios registrados.",
       "error": "No se pudo cargar la lista de usuarios.",
@@ -110,43 +110,45 @@
       "enabled": "Usuario habilitado correctamente.",
       "disabled": "Usuario deshabilitado correctamente.",
       "cannotDisableSelf": "No puedes deshabilitar tu propia cuenta.",
-      "confirmDisable": "Deshabilitar al usuario {username}?",
-      "confirmEnable": "Habilitar al usuario {username}?",
-      "email": "Correo electronico",
+      "confirmDisable": "¿Deshabilitar al usuario {username}?",
+      "confirmEnable": "¿Habilitar al usuario {username}?",
+      "email": "Correo electrónico",
       "saveChanges": "Guardar cambios",
       "newUser": "Nuevo usuario",
       "createTitle": "Crear usuario",
       "create": "Crear usuario",
       "created": "Usuario creado correctamente.",
-      "confirmStatusTitle": "Confirmar accion"
+      "confirmStatusTitle": "Confirmar acción"
     },
     "questions": {
       "eyebrow": "Banco de preguntas",
-      "title": "Gestion de preguntas teoricas",
-      "description": "Crea, edita, publica y organiza las preguntas teoricas del simulador.",
+      "title": "Gestión de preguntas teóricas",
+      "description": "Crea, edita, publica y organiza las preguntas teóricas del simulador.",
       "create": "Nueva pregunta",
       "edit": "Editar pregunta",
-      "formDescription": "Completa la informacion general y la configuracion segun el tipo de pregunta.",
+      "formDescription": "Completa la información general y la configuración según el tipo de pregunta.",
       "loading": "Cargando preguntas...",
       "empty": "No hay preguntas registradas.",
-      "error": "No se pudo completar la operacion.",
+      "error": "No se pudo completar la operación.",
       "saved": "Pregunta guardada correctamente.",
       "saving": "Guardando...",
       "save": "Guardar",
       "cancel": "Cancelar",
-      "confirmDelete": "¿Eliminar esta pregunta? Los registros historicos se conservaran.",
-      "configuration": "Configuracion de la pregunta",
-      "configurationHint": "La configuracion debe corresponder al tipo seleccionado.",
+      "confirmActionTitle": "Confirmar acción",
+      "confirmPublish": "¿Publicar la pregunta «{title}»? Estará disponible en las sesiones de práctica.",
+      "confirmDeactivate": "¿Desactivar la pregunta «{title}»? No estará disponible en las sesiones de práctica.",
+      "confirmDelete": "¿Eliminar esta pregunta? Los registros históricos se conservarán.",
+      "configuration": "Configuración de la pregunta",
+      "configurationHint": "La configuración debe corresponder al tipo seleccionado.",
       "filters": {
         "search": "Buscar",
-        "searchPlaceholder": "Buscar por titulo",
+        "searchPlaceholder": "Buscar por título",
         "all": "Todos",
-        "includeDeleted": "Mostrar eliminadas",
-        "apply": "Aplicar filtros"
+        "includeDeleted": "Mostrar solo eliminadas"
       },
       "columns": {
-        "title": "Titulo",
-        "area": "Area",
+        "title": "Título",
+        "area": "Área",
         "difficulty": "Nivel",
         "type": "Tipo",
         "score": "Puntaje",
@@ -154,21 +156,21 @@
         "actions": "Acciones"
       },
       "fields": {
-        "title": "Titulo",
+        "title": "Título",
         "statement": "Enunciado",
-        "area": "Area",
+        "area": "Área",
         "difficulty": "Nivel de dificultad",
         "type": "Tipo de pregunta",
-        "timeLimit": "Tiempo limite (seg)",
+        "timeLimit": "Tiempo límite (seg)",
         "totalScore": "Puntaje total",
-        "explanation": "Explicacion de la respuesta correcta",
+        "explanation": "Explicación de la respuesta correcta",
         "status": "Estado",
         "score": "Puntaje",
         "correctAnswer": "Respuesta correcta"
       },
       "areas": {
         "fundamentos_desarrollo_web": "Fundamentos de desarrollo web",
-        "logica_programacion": "Logica de programacion",
+        "logica_programacion": "Lógica de programación",
         "bases_de_datos": "Bases de datos"
       },
       "difficulties": {
@@ -178,12 +180,12 @@
       },
       "types": {
         "true_false": "Verdadero o falso",
-        "single_choice": "Seleccion unica",
-        "multiple_choice": "Seleccion multiple",
+        "single_choice": "Selección única",
+        "multiple_choice": "Selección múltiple",
         "fill_blanks": "Completar espacios",
         "matching": "Relacionar columnas",
         "ordering": "Ordenar elementos",
-        "code_prediction": "Predecir resultado del codigo"
+        "code_prediction": "Predecir resultado del código"
       },
       "statuses": {
         "draft": "Borrador",
@@ -201,10 +203,10 @@
       "true": "Verdadero",
       "false": "Falso",
       "correct": "Correcta",
-      "optionText": "Texto de la opcion",
-      "addOption": "Agregar opcion",
+      "optionText": "Texto de la opción",
+      "addOption": "Agregar opción",
       "remove": "Quitar",
-      "singleChoiceHint": "La opcion correcta recibe el puntaje total; las demas deben valer 0.",
+      "singleChoiceHint": "La opción correcta recibe el puntaje total; las demás deben valer 0.",
       "multipleChoiceHint": "Marca las opciones correctas y asigna puntajes. La suma de las correctas debe ser igual al puntaje total.",
       "blank": "Espacio",
       "addBlank": "Agregar espacio",
@@ -294,12 +296,12 @@
   },
   "validation": {
     "required": "Este campo es obligatorio.",
-    "email": "Ingresa un correo electronico valido.",
+    "email": "Ingresa un correo electrónico válido.",
     "minLength": "Debe tener al menos {min} caracteres.",
     "maxLength": "No puede superar los {max} caracteres.",
     "minValue": "El valor debe ser mayor o igual a {min}.",
     "maxValue": "El valor debe ser menor o igual a {max}.",
-    "invalid": "El valor ingresado no es valido.",
+    "invalid": "El valor ingresado no es válido.",
     "blank": "Este campo no puede quedar en blanco."
   }
 }

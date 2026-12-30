@@ -134,6 +134,9 @@
       "saving": "Saving...",
       "save": "Save",
       "cancel": "Cancel",
+      "confirmActionTitle": "Confirm action",
+      "confirmPublish": "Publish the question \"{title}\"? It will be available in practice sessions.",
+      "confirmDeactivate": "Deactivate the question \"{title}\"? It will not be available in practice sessions.",
       "confirmDelete": "Delete this question? Historical records will be preserved.",
       "configuration": "Question configuration",
       "configurationHint": "The configuration must match the selected question type.",
@@ -141,8 +144,7 @@
         "search": "Search",
         "searchPlaceholder": "Search by title",
         "all": "All",
-        "includeDeleted": "Show deleted",
-        "apply": "Apply filters"
+        "includeDeleted": "Show deleted only"
       },
       "columns": {
         "title": "Title",
