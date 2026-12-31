@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   AtSign,
@@ -11,8 +11,10 @@ import {
   LoaderCircle,
   Mail,
   Pencil,
+  RotateCcw,
   Save,
   Search,
+  Trash2,
   User,
   UserCheck,
   UserPlus,
@@ -38,7 +40,7 @@ const isSaving = ref(false)
 const editingUser = ref<ManagedUser | null>(null)
 const showCreateModal = ref(false)
 const showPassword = ref(false)
-const statusTarget = ref<ManagedUser | null>(null)
+const confirmAction = ref<{ message: string; confirmLabel: string; run: () => Promise<void> } | null>(null)
 
 const createFormRef = ref<HTMLFormElement | null>(null)
 const editFormRef = ref<HTMLFormElement | null>(null)
@@ -58,6 +60,7 @@ const filters = reactive({
   search: '',
   role: '' as '' | 'admin' | 'student',
   status: '' as '' | 'active' | 'inactive',
+  include_deleted: false,
 })
 
 const roleFilterOptions = computed(() => [
@@ -99,31 +102,16 @@ const filteredUsers = computed(() => {
         .toLowerCase()
         .includes(search)
     const matchesRole = !filters.role || user.role === filters.role
-    const isActive = user.deleted_at === null
-    const matchesStatus = !filters.status || (filters.status === 'active' ? isActive : !isActive)
-
+    const matchesStatus = !filters.status || (filters.status === 'active' ? user.is_active : !user.is_active)
     return matchesSearch && matchesRole && matchesStatus
   })
-})
-
-const statusModalMessage = computed(() => {
-  if (!statusTarget.value) return ''
-  const isActive = statusTarget.value.deleted_at === null
-  return isActive
-    ? t('admin.users.confirmDisable', { username: statusTarget.value.username })
-    : t('admin.users.confirmEnable', { username: statusTarget.value.username })
-})
-
-const statusModalConfirmLabel = computed(() => {
-  if (!statusTarget.value) return t('common.confirm')
-  return statusTarget.value.deleted_at === null ? t('admin.users.disable') : t('admin.users.enable')
 })
 
 async function loadUsers(): Promise<void> {
   isLoading.value = true
 
   try {
-    users.value = await usersApi.list()
+    users.value = await usersApi.list(filters.include_deleted)
   } catch (error: unknown) {
     toast.error(getErrorMessage(error, t('admin.users.error')))
   } finally {
@@ -189,7 +177,9 @@ async function createUser(): Promise<void> {
 
   try {
     const response = await usersApi.create({ ...createForm })
-    users.value = [...users.value, response.user as ManagedUser].sort((a, b) => a.id - b.id)
+    if (!filters.include_deleted) {
+      users.value = [...users.value, response.user as ManagedUser].sort((a, b) => a.id - b.id)
+    }
     closeCreate()
     toast.success(getSuccessMessage(response, t('admin.users.created')))
   } catch (error: unknown) {
@@ -199,37 +189,79 @@ async function createUser(): Promise<void> {
   }
 }
 
+function requestAction(message: string, confirmLabel: string, run: () => Promise<void>): void {
+  confirmAction.value = { message, confirmLabel, run }
+}
+
 function requestToggleUserStatus(user: ManagedUser): void {
-  const isActive = user.deleted_at === null
-  if (isActive && auth.user?.id === user.id) {
+  if (user.is_active && auth.user?.id === user.id) {
     toast.error(t('admin.users.cannotDisableSelf'))
     return
   }
-  statusTarget.value = user
+  const nextActive = !user.is_active
+  requestAction(
+    nextActive
+      ? t('admin.users.confirmEnable', { username: user.username })
+      : t('admin.users.confirmDisable', { username: user.username }),
+    nextActive ? t('admin.users.enable') : t('admin.users.disable'),
+    async () => {
+      const updatedUser = await usersApi.updateStatus(user.id, nextActive)
+      users.value = users.value.map((item) => (item.id === updatedUser.id ? updatedUser : item))
+      toast.success(nextActive ? t('admin.users.enabled') : t('admin.users.disabled'))
+    },
+  )
 }
 
-function closeStatusModal(): void {
+function requestDeleteUser(user: ManagedUser): void {
+  if (auth.user?.id === user.id) {
+    toast.error(t('admin.users.cannotDeleteSelf'))
+    return
+  }
+  requestAction(
+    t('admin.users.confirmDelete', { username: user.username }),
+    t('admin.users.delete'),
+    async () => {
+      const response = await usersApi.remove(user.id)
+      users.value = users.value.filter((item) => item.id !== user.id)
+      toast.success(response.message || t('admin.users.deleted'))
+    },
+  )
+}
+
+function requestRestoreUser(user: ManagedUser): void {
+  requestAction(
+    t('admin.users.confirmRestore', { username: user.username }),
+    t('admin.users.restore'),
+    async () => {
+      const response = await usersApi.restore(user.id)
+      users.value = users.value.filter((item) => item.id !== user.id)
+      toast.success(response.message || t('admin.users.restored'))
+    },
+  )
+}
+
+function closeConfirmModal(): void {
   if (isSaving.value) return
-  statusTarget.value = null
+  confirmAction.value = null
 }
 
-async function confirmToggleUserStatus(): Promise<void> {
-  if (!statusTarget.value) return
-  const user = statusTarget.value
-  const isActive = user.deleted_at === null
-
+async function confirmPendingAction(): Promise<void> {
+  if (!confirmAction.value || isSaving.value) return
   isSaving.value = true
   try {
-    const updatedUser = await usersApi.updateStatus(user.id, !isActive)
-    users.value = users.value.map((item) => (item.id === updatedUser.id ? updatedUser : item))
-    toast.success(isActive ? t('admin.users.disabled') : t('admin.users.enabled'))
-    statusTarget.value = null
+    const action = confirmAction.value.run
+    await action()
+    confirmAction.value = null
   } catch (error: unknown) {
     toast.error(getErrorMessage(error, t('admin.users.error')))
   } finally {
     isSaving.value = false
   }
 }
+
+watch(() => filters.include_deleted, () => {
+  void loadUsers()
+})
 
 onMounted(loadUsers)
 </script>
@@ -278,6 +310,12 @@ onMounted(loadUsers)
           <AppSelect v-model="filters.status" :options="statusFilterOptions" />
         </div>
       </div>
+      <div class="mt-3">
+        <label class="inline-flex items-center gap-2 text-sm text-muted">
+          <input v-model="filters.include_deleted" type="checkbox" class="h-4 w-4 border-line text-brand-800" />
+          {{ t('admin.users.includeDeleted') }}
+        </label>
+      </div>
     </section>
 
     <div v-if="isLoading" class="flex min-h-[320px] items-center justify-center py-16">
@@ -308,9 +346,9 @@ onMounted(loadUsers)
             v-for="user in filteredUsers"
             :key="user.id"
             class="align-top"
-            :class="user.deleted_at ? 'bg-slate-50/80 text-muted' : ''"
+            :class="user.deleted_at || !user.is_active ? 'bg-slate-50/80 text-muted' : ''"
           >
-            <td class="px-4 py-3 font-medium" :class="user.deleted_at ? 'text-muted' : 'text-ink'">
+            <td class="px-4 py-3 font-medium" :class="user.deleted_at || !user.is_active ? 'text-muted' : 'text-ink'">
               {{ user.name }} {{ user.last_name }}
             </td>
             <td class="px-4 py-3 text-muted">{{ user.username }}</td>
@@ -319,40 +357,68 @@ onMounted(loadUsers)
               {{ t(`admin.users.roles.${user.role === 'admin' ? 'admin' : 'student'}`) }}
             </td>
             <td class="px-4 py-3">
-              <span
-                class="inline-flex border px-2 py-1 text-xs"
-                :class="
-                  user.is_email_verified
-                    ? 'border-brand-300/50 bg-brand-300/10 text-brand-800'
-                    : 'border-amber-200 bg-amber-50 text-amber-700'
-                "
-              >
-                {{ user.is_email_verified ? t('admin.users.verified') : t('admin.users.pending') }}
-              </span>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="inline-flex border px-2 py-1 text-xs"
+                  :class="
+                    user.is_email_verified
+                      ? 'border-brand-300/50 bg-brand-300/10 text-brand-800'
+                      : 'border-amber-200 bg-amber-50 text-amber-700'
+                  "
+                >
+                  {{ user.is_email_verified ? t('admin.users.verified') : t('admin.users.pending') }}
+                </span>
+                <span
+                  v-if="!filters.include_deleted"
+                  class="inline-flex border px-2 py-1 text-xs"
+                  :class="user.is_active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-700'"
+                >
+                  {{ user.is_active ? t('admin.users.active') : t('admin.users.inactive') }}
+                </span>
+              </div>
             </td>
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-2">
+                <template v-if="!filters.include_deleted">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-ink hover:border-brand-300 hover:text-brand-800"
+                    @click="startEdit(user)"
+                  >
+                    <Pencil :size="14" />
+                    {{ t('admin.users.edit') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs"
+                    :class="
+                      user.is_active
+                        ? 'border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
+                        : 'border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50'
+                    "
+                    @click="requestToggleUserStatus(user)"
+                  >
+                    <UserX v-if="user.is_active" :size="14" />
+                    <UserCheck v-else :size="14" />
+                    {{ user.is_active ? t('admin.users.disable') : t('admin.users.enable') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:border-red-300 hover:bg-red-50"
+                    @click="requestDeleteUser(user)"
+                  >
+                    <Trash2 :size="14" />
+                    {{ t('admin.users.delete') }}
+                  </button>
+                </template>
                 <button
+                  v-else
                   type="button"
-                  class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-ink hover:border-brand-300 hover:text-brand-800"
-                  @click="startEdit(user)"
+                  class="inline-flex items-center gap-1.5 border border-emerald-200 px-2.5 py-1.5 text-xs text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
+                  @click="requestRestoreUser(user)"
                 >
-                  <Pencil :size="14" />
-                  {{ t('admin.users.edit') }}
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs"
-                  :class="
-                    user.deleted_at
-                      ? 'border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50'
-                      : 'border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
-                  "
-                  @click="requestToggleUserStatus(user)"
-                >
-                  <UserCheck v-if="user.deleted_at" :size="14" />
-                  <UserX v-else :size="14" />
-                  {{ user.deleted_at ? t('admin.users.enable') : t('admin.users.disable') }}
+                  <RotateCcw :size="14" />
+                  {{ t('admin.users.restore') }}
                 </button>
               </div>
             </td>
@@ -550,13 +616,13 @@ onMounted(loadUsers)
     </Teleport>
 
     <AppConfirmModal
-      :open="statusTarget !== null"
+      :open="confirmAction !== null"
       :title="t('admin.users.confirmStatusTitle')"
-      :message="statusModalMessage"
-      :confirm-label="statusModalConfirmLabel"
+      :message="confirmAction?.message ?? ''"
+      :confirm-label="confirmAction?.confirmLabel ?? t('common.confirm')"
       :loading="isSaving"
-      @cancel="closeStatusModal"
-      @confirm="confirmToggleUserStatus"
+      @cancel="closeConfirmModal"
+      @confirm="confirmPendingAction"
     />
   </main>
 </template>

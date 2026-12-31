@@ -109,9 +109,17 @@
       "disable": "Deshabilitar",
       "enabled": "Usuario habilitado correctamente.",
       "disabled": "Usuario deshabilitado correctamente.",
+      "delete": "Eliminar",
+      "restore": "Restaurar",
+      "deleted": "Usuario eliminado correctamente.",
+      "restored": "Usuario restaurado correctamente.",
       "cannotDisableSelf": "No puedes deshabilitar tu propia cuenta.",
+      "cannotDeleteSelf": "No puedes eliminar tu propia cuenta.",
       "confirmDisable": "¿Deshabilitar al usuario {username}?",
       "confirmEnable": "¿Habilitar al usuario {username}?",
+      "confirmDelete": "¿Eliminar al usuario {username}? Los registros históricos se conservarán.",
+      "confirmRestore": "¿Restaurar al usuario {username}?",
+      "includeDeleted": "Mostrar registros eliminados",
       "email": "Correo electrónico",
       "saveChanges": "Guardar cambios",
       "newUser": "Nuevo usuario",
@@ -144,7 +152,7 @@
         "search": "Buscar",
         "searchPlaceholder": "Buscar por título",
         "all": "Todos",
-        "includeDeleted": "Mostrar solo eliminadas"
+        "includeDeleted": "Mostrar registros eliminados"
       },
       "columns": {
         "title": "Título",

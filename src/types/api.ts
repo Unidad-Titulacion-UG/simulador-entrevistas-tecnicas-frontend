@@ -38,10 +38,17 @@ export interface RegisterResponse {
 
 export interface ManagedUser extends AuthenticatedUser {
   is_email_verified: boolean
+  is_active: boolean
   last_login_at: string | null
   created_at: string
   updated_at: string
   deleted_at: string | null
+}
+
+export interface UserActionResponse {
+  message: string
+  code: string
+  user: ManagedUser
 }
 
 export interface UserUpdateRequest {
