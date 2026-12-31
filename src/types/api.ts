@@ -82,6 +82,9 @@ export interface Question {
   explanation: string
   configuration: Record<string, unknown>
   status: QuestionStatus
+  created_at: string
+  updated_at: string
+  deleted_at: string | null
 }
 
 export interface QuestionListItem {
@@ -93,6 +96,9 @@ export interface QuestionListItem {
   status: QuestionStatus
   total_score: number
   time_limit_seconds: number
+  created_at: string
+  updated_at: string
+  deleted_at: string | null
 }
 
 export interface QuestionPayload {
