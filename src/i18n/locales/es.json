@@ -115,6 +115,7 @@
       "restored": "Usuario restaurado correctamente.",
       "cannotDisableSelf": "No puedes deshabilitar tu propia cuenta.",
       "cannotDeleteSelf": "No puedes eliminar tu propia cuenta.",
+      "cannotChangeOwnRole": "No puedes cambiar el rol de tu propia cuenta.",
       "confirmDisable": "¿Deshabilitar al usuario {username}?",
       "confirmEnable": "¿Habilitar al usuario {username}?",
       "confirmDelete": "¿Eliminar al usuario {username}? Los registros históricos se conservarán.",

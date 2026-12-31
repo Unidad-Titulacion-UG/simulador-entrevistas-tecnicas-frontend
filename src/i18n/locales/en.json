@@ -115,6 +115,7 @@
       "restored": "User restored successfully.",
       "cannotDisableSelf": "You cannot disable your own account.",
       "cannotDeleteSelf": "You cannot delete your own account.",
+      "cannotChangeOwnRole": "You cannot change your own account role.",
       "confirmDisable": "Disable user {username}?",
       "confirmEnable": "Enable user {username}?",
       "confirmDelete": "Delete user {username}? Historical records will be preserved.",
