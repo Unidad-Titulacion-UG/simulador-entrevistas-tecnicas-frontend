@@ -2,6 +2,9 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   AtSign,
   Circle,
   CircleCheck,
@@ -63,6 +66,25 @@ const filters = reactive({
   include_deleted: false,
 })
 
+const sort = reactive({
+  key: 'name' as 'name' | 'username' | 'email' | 'role',
+  dir: 'asc' as 'asc' | 'desc',
+})
+
+function toggleSort(key: 'name' | 'username' | 'email' | 'role') {
+  if (sort.key === key) {
+    sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'
+    return
+  }
+  sort.key = key
+  sort.dir = 'asc'
+}
+
+function sortIcon(key: 'name' | 'username' | 'email' | 'role') {
+  if (sort.key !== key) return ArrowUpDown
+  return sort.dir === 'asc' ? ArrowUp : ArrowDown
+}
+
 const roleFilterOptions = computed(() => [
   { value: '', label: t('admin.users.allRoles') },
   { value: 'admin', label: t('admin.users.roles.admin') },
@@ -94,7 +116,7 @@ const canCreate = computed(() => !isSaving.value && isPasswordValid.value)
 const filteredUsers = computed(() => {
   const search = filters.search.trim().toLowerCase()
 
-  return users.value.filter((user) => {
+  const items = users.value.filter((user) => {
     const matchesSearch =
       !search ||
       [user.name, user.last_name, user.username, user.email]
@@ -104,6 +126,13 @@ const filteredUsers = computed(() => {
     const matchesRole = !filters.role || user.role === filters.role
     const matchesStatus = !filters.status || (filters.status === 'active' ? user.is_active : !user.is_active)
     return matchesSearch && matchesRole && matchesStatus
+  })
+
+  const dir = sort.dir === 'asc' ? 1 : -1
+  return [...items].sort((a, b) => {
+    const av = sort.key === 'name' ? `${a.name} ${a.last_name}`.toLowerCase() : String(a[sort.key]).toLowerCase()
+    const bv = sort.key === 'name' ? `${b.name} ${b.last_name}`.toLowerCase() : String(b[sort.key]).toLowerCase()
+    return av.localeCompare(bv) * dir
   })
 })
 
@@ -333,10 +362,30 @@ onMounted(loadUsers)
       <table class="w-full min-w-[860px] text-left text-sm">
         <thead class="border-b border-line bg-surface text-muted">
           <tr>
-            <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.name') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.username') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.email') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.role') }}</th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('name')">
+                {{ t('admin.users.columns.name') }}
+                <component :is="sortIcon('name')" :size="14" :class="sort.key === 'name' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('username')">
+                {{ t('admin.users.columns.username') }}
+                <component :is="sortIcon('username')" :size="14" :class="sort.key === 'username' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('email')">
+                {{ t('admin.users.columns.email') }}
+                <component :is="sortIcon('email')" :size="14" :class="sort.key === 'email' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('role')">
+                {{ t('admin.users.columns.role') }}
+                <component :is="sortIcon('role')" :size="14" :class="sort.key === 'role' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.status') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.actions') }}</th>
           </tr>

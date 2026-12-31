@@ -148,11 +148,18 @@
       "confirmDelete": "Delete this question? Historical records will be preserved.",
       "configuration": "Question configuration",
       "configurationHint": "The configuration must match the selected question type.",
-      "filters": {
-        "search": "Search",
-        "searchPlaceholder": "Search by title",
+            "filters": {
         "all": "All",
-        "includeDeleted": "Show deleted records"
+        "search": "Search",
+        "searchPlaceholder": "Search by title or statement",
+        "includeDeleted": "Show deleted records",
+        "orderBy": "Sort by",
+        "orderDir": "Order",
+        "orderCreatedAt": "Creation date",
+        "orderUpdatedAt": "Last update",
+        "orderTitle": "Title",
+        "asc": "Ascending",
+        "desc": "Descending"
       },
       "columns": {
         "title": "Title",

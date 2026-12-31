@@ -2,6 +2,9 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BookOpen,
   Copy,
   LoaderCircle,
@@ -41,6 +44,8 @@ const filters = reactive({
   difficulty: '' as '' | QuestionDifficulty,
   question_type: '' as '' | QuestionType,
   include_deleted: false,
+  order_by: 'created_at' as 'title' | 'area' | 'difficulty' | 'question_type' | 'total_score' | 'created_at' | 'updated_at',
+  order_dir: 'desc' as 'asc' | 'desc',
 })
 
 const form = reactive<QuestionPayload>(emptyForm())
@@ -88,6 +93,21 @@ const areaFilterOptions = computed(() => [{ value: '', label: t('admin.questions
 const difficultyFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...difficultyOptions.map((d) => ({ value: d, label: t(`admin.questions.difficulties.${d}`) }))])
 const typeFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...typeOptions.map((type) => ({ value: type, label: t(`admin.questions.types.${type}`) }))])
 const statusFilterOptions = computed(() => [{ value: '', label: t('admin.questions.filters.all') }, ...statusOptions.map((s) => ({ value: s, label: t(`admin.questions.statuses.${s}`) }))])
+type SortColumn = 'title' | 'area' | 'difficulty' | 'question_type' | 'total_score' | 'created_at' | 'updated_at'
+
+function toggleSort(column: SortColumn) {
+  if (filters.order_by === column) {
+    filters.order_dir = filters.order_dir === 'asc' ? 'desc' : 'asc'
+    return
+  }
+  filters.order_by = column
+  filters.order_dir = column === 'title' || column === 'area' || column === 'difficulty' || column === 'question_type' ? 'asc' : 'desc'
+}
+
+function sortIcon(column: SortColumn) {
+  if (filters.order_by !== column) return ArrowUpDown
+  return filters.order_dir === 'asc' ? ArrowUp : ArrowDown
+}
 const areaFormOptions = computed(() => areaOptions.map((area) => ({ value: area, label: t(`admin.questions.areas.${area}`) })))
 const difficultyFormOptions = computed(() => difficultyOptions.map((d) => ({ value: d, label: t(`admin.questions.difficulties.${d}`) })))
 const typeFormOptions = computed(() => typeOptions.map((type) => ({ value: type, label: t(`admin.questions.types.${type}`) })))
@@ -106,12 +126,12 @@ async function loadQuestions() {
   isLoading.value = true
   try {
     questions.value = await questionsApi.list({
-      ...filters,
+      search: filters.search || undefined,
       status: filters.status || undefined,
       area: filters.area || undefined,
       difficulty: filters.difficulty || undefined,
       question_type: filters.question_type || undefined,
-      search: filters.search || undefined,
+      include_deleted: filters.include_deleted,
     })
   } catch (error) {
     toast.error(getErrorMessage(error, t('admin.questions.error')))
@@ -119,6 +139,16 @@ async function loadQuestions() {
     isLoading.value = false
   }
 }
+
+const sortedQuestions = computed(() => {
+  const dir = filters.order_dir === 'asc' ? 1 : -1
+  return [...questions.value].sort((a, b) => {
+    const av = a[filters.order_by]
+    const bv = b[filters.order_by]
+    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir
+    return String(av).localeCompare(String(bv)) * dir
+  })
+})
 
 function openCreate() {
   Object.assign(form, emptyForm())
@@ -342,17 +372,42 @@ onMounted(loadQuestions)
       <table class="w-full min-w-[980px] text-left text-sm">
         <thead class="border-b border-line bg-surface text-muted">
           <tr>
-            <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.title') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.area') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.difficulty') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.type') }}</th>
-            <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.score') }}</th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('title')">
+                {{ t('admin.questions.columns.title') }}
+                <component :is="sortIcon('title')" :size="14" :class="filters.order_by === 'title' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('area')">
+                {{ t('admin.questions.columns.area') }}
+                <component :is="sortIcon('area')" :size="14" :class="filters.order_by === 'area' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('difficulty')">
+                {{ t('admin.questions.columns.difficulty') }}
+                <component :is="sortIcon('difficulty')" :size="14" :class="filters.order_by === 'difficulty' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('question_type')">
+                {{ t('admin.questions.columns.type') }}
+                <component :is="sortIcon('question_type')" :size="14" :class="filters.order_by === 'question_type' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('total_score')">
+                {{ t('admin.questions.columns.score') }}
+                <component :is="sortIcon('total_score')" :size="14" :class="filters.order_by === 'total_score' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
             <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.status') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="q in questions" :key="q.id" class="align-top" :class="filters.include_deleted ? 'bg-slate-50/80 text-muted' : ''">
+          <tr v-for="q in sortedQuestions" :key="q.id" class="align-top" :class="filters.include_deleted ? 'bg-slate-50/80 text-muted' : ''">
             <td class="px-4 py-3 font-medium" :class="filters.include_deleted ? 'text-muted' : 'text-ink'">{{ q.title }}</td>
             <td class="px-4 py-3 text-muted">{{ t(`admin.questions.areas.${q.area}`) }}</td>
             <td class="px-4 py-3 text-muted">{{ t(`admin.questions.difficulties.${q.difficulty}`) }}</td>

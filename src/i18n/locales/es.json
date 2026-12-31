@@ -148,11 +148,18 @@
       "confirmDelete": "¿Eliminar esta pregunta? Los registros históricos se conservarán.",
       "configuration": "Configuración de la pregunta",
       "configurationHint": "La configuración debe corresponder al tipo seleccionado.",
-      "filters": {
-        "search": "Buscar",
-        "searchPlaceholder": "Buscar por título",
+            "filters": {
         "all": "Todos",
-        "includeDeleted": "Mostrar registros eliminados"
+        "search": "Buscar",
+        "searchPlaceholder": "Buscar por título o enunciado",
+        "includeDeleted": "Mostrar registros eliminados",
+        "orderBy": "Ordenar por",
+        "orderDir": "Orden",
+        "orderCreatedAt": "Fecha de creación",
+        "orderUpdatedAt": "Fecha de modificación",
+        "orderTitle": "Título",
+        "asc": "Ascendente",
+        "desc": "Descendente"
       },
       "columns": {
         "title": "Título",
