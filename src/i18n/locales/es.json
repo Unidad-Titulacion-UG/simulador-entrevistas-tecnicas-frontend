@@ -234,6 +234,7 @@
     }
   },
   "auth": {
+    "sessionExpired": "Tu sesión no es válida o ha expirado. Inicia sesión de nuevo.",
     "login": {
       "title": "Iniciar sesión",
       "username": "Usuario o correo electrónico",
