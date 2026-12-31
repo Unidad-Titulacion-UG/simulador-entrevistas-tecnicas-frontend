@@ -109,9 +109,17 @@
       "disable": "Disable",
       "enabled": "User enabled successfully.",
       "disabled": "User disabled successfully.",
+      "delete": "Delete",
+      "restore": "Restore",
+      "deleted": "User deleted successfully.",
+      "restored": "User restored successfully.",
       "cannotDisableSelf": "You cannot disable your own account.",
+      "cannotDeleteSelf": "You cannot delete your own account.",
       "confirmDisable": "Disable user {username}?",
       "confirmEnable": "Enable user {username}?",
+      "confirmDelete": "Delete user {username}? Historical records will be preserved.",
+      "confirmRestore": "Restore user {username}?",
+      "includeDeleted": "Show deleted records",
       "email": "Email",
       "saveChanges": "Save changes",
       "newUser": "New user",
@@ -144,7 +152,7 @@
         "search": "Search",
         "searchPlaceholder": "Search by title",
         "all": "All",
-        "includeDeleted": "Show deleted only"
+        "includeDeleted": "Show deleted records"
       },
       "columns": {
         "title": "Title",
