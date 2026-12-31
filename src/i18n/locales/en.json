@@ -234,6 +234,7 @@
     }
   },
   "auth": {
+    "sessionExpired": "Your session is invalid or has expired. Sign in again.",
     "login": {
       "title": "Sign in",
       "username": "Username or email",

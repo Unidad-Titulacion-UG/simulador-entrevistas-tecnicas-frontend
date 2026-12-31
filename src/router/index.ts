@@ -1,4 +1,7 @@
 ﻿import { createRouter, createWebHistory } from 'vue-router'
+import { toast } from 'vue-sonner'
+import { getErrorMessage } from '@/api/errors'
+import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 
@@ -101,8 +104,12 @@ router.beforeEach(async (to) => {
   if (auth.isAuthenticated && !auth.user) {
     try {
       await auth.loadUser()
-    } catch {
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, i18n.global.t('auth.sessionExpired')))
       auth.logout()
+      if (to.name !== 'home') {
+        return { name: 'home' }
+      }
     }
   }
 

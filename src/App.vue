@@ -1,9 +1,10 @@
 ﻿<script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
 import { Toaster } from 'vue-sonner'
+import { AUTH_EXPIRED_EVENT } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import AuthModal from '@/components/AuthModal.vue'
@@ -29,14 +30,44 @@ function closeAuth(): void {
   ui.closeAuthModal()
 }
 
+async function handleAuthExpired(): Promise<void> {
+  const hadSession = auth.isAuthenticated || Boolean(auth.user) || Boolean(localStorage.getItem('simulador-entrevistas.token'))
+  if (!hadSession && route.name === 'home') return
+  auth.logout()
+  ui.closeAuthModal()
+  if (route.name !== 'home') {
+    await router.replace({ name: 'home' })
+  }
+}
+
+function onAuthExpired(): void {
+  void handleAuthExpired()
+}
+
+function onSessionActivity(): void {
+  auth.ensureValidSession()
+}
+
 onMounted(async () => {
+  window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired)
+  window.addEventListener('focus', onSessionActivity)
+  document.addEventListener('visibilitychange', onSessionActivity)
+
+  auth.ensureValidSession()
+
   if (auth.isAuthenticated && !auth.user) {
     try {
       await auth.loadUser()
     } catch {
-      auth.logout()
+      await handleAuthExpired()
     }
   }
+})
+
+onUnmounted(() => {
+  window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthExpired)
+  window.removeEventListener('focus', onSessionActivity)
+  document.removeEventListener('visibilitychange', onSessionActivity)
 })
 </script>
 
