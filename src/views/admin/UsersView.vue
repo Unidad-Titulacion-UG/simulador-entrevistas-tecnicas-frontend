@@ -181,6 +181,10 @@ function closeCreate(): void {
 
 async function saveUser(): Promise<void> {
   if (!editingUser.value) return
+  if (auth.user?.id === editingUser.value.id && editForm.role && editForm.role !== editingUser.value.role) {
+    toast.error(t('admin.users.cannotChangeOwnRole'))
+    return
+  }
   editValidation.bindValidation()
   if (!editFormRef.value?.reportValidity()) return
 
@@ -540,7 +544,8 @@ onMounted(loadUsers)
                 <Users :size="15" class="text-brand-800" />
                 {{ t('admin.users.columns.role') }}
               </span>
-              <AppSelect v-model="editForm.role!" :options="roleOptions" />
+              <AppSelect v-model="editForm.role!" :options="roleOptions" :disabled="auth.user?.id === editingUser?.id" />
+              <p v-if="auth.user?.id === editingUser?.id" class="mt-2 text-xs text-muted">{{ t('admin.users.cannotChangeOwnRole') }}</p>
             </div>
 
             <button type="submit" :disabled="isSaving" class="inline-flex w-full items-center justify-center gap-2 bg-brand-950 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50">
