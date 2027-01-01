@@ -55,6 +55,20 @@ const areaOptions: QuestionArea[] = ['fundamentos_desarrollo_web', 'logica_progr
 const difficultyOptions: QuestionDifficulty[] = ['junior', 'semi_senior', 'senior']
 const statusOptions: QuestionStatus[] = ['draft', 'published', 'inactive']
 
+function formatDateOnly(value: string | null) {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '-'
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short' }).format(date)
+}
+
+function formatTimeOnly(value: string | null) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
+}
+
 function emptyConfig(type: QuestionType): Record<string, unknown> {
   switch (type) {
     case 'true_false':
@@ -402,6 +416,18 @@ onMounted(loadQuestions)
                 <component :is="sortIcon('total_score')" :size="14" :class="filters.order_by === 'total_score' ? 'text-brand-800' : 'text-muted'" />
               </button>
             </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('created_at')">
+                {{ t('admin.questions.columns.createdAt') }}
+                <component :is="sortIcon('created_at')" :size="14" :class="filters.order_by === 'created_at' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('updated_at')">
+                {{ t('admin.questions.columns.updatedAt') }}
+                <component :is="sortIcon('updated_at')" :size="14" :class="filters.order_by === 'updated_at' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
             <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.status') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('admin.questions.columns.actions') }}</th>
           </tr>
@@ -413,36 +439,42 @@ onMounted(loadQuestions)
             <td class="px-4 py-3 text-muted">{{ t(`admin.questions.difficulties.${q.difficulty}`) }}</td>
             <td class="px-4 py-3 text-muted">{{ t(`admin.questions.types.${q.question_type}`) }}</td>
             <td class="px-4 py-3 text-muted">{{ q.total_score }}</td>
+            <td class="px-4 py-3 text-muted">
+              <div class="leading-tight">
+                <div class="whitespace-nowrap">{{ formatDateOnly(q.created_at) }}</div>
+                <div v-if="formatTimeOnly(q.created_at)" class="mt-0.5 whitespace-nowrap text-xs">{{ formatTimeOnly(q.created_at) }}</div>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-muted">
+              <div class="leading-tight">
+                <div class="whitespace-nowrap">{{ formatDateOnly(q.updated_at) }}</div>
+                <div v-if="formatTimeOnly(q.updated_at)" class="mt-0.5 whitespace-nowrap text-xs">{{ formatTimeOnly(q.updated_at) }}</div>
+              </div>
+            </td>
             <td class="px-4 py-3">
               <span class="inline-flex border px-2 py-1 text-xs" :class="statusClass(q.status)">{{ t(`admin.questions.statuses.${q.status}`) }}</span>
             </td>
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-2">
                 <template v-if="!filters.include_deleted">
-                  <button type="button" class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-ink hover:border-brand-300 hover:text-brand-800" @click="openEdit(q)">
-                    <Pencil :size="14" />
-                    {{ t('admin.questions.actions.edit') }}
+                  <button type="button" class="inline-flex items-center justify-center border border-brand-200 bg-brand-50 p-2 text-brand-800 hover:border-brand-300 hover:bg-brand-100" :title="t('admin.questions.actions.edit')" :aria-label="t('admin.questions.actions.edit')" @click="openEdit(q)">
+                    <Pencil :size="15" />
                   </button>
-                  <button type="button" class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-ink hover:border-brand-300 hover:text-brand-800" @click="requestAction(() => questionsApi.duplicate(q.id))">
-                    <Copy :size="14" />
-                    {{ t('admin.questions.actions.duplicate') }}
+                  <button type="button" class="inline-flex items-center justify-center border border-sky-200 bg-sky-50 p-2 text-sky-700 hover:border-sky-300 hover:bg-sky-100" :title="t('admin.questions.actions.duplicate')" :aria-label="t('admin.questions.actions.duplicate')" @click="requestAction(() => questionsApi.duplicate(q.id))">
+                    <Copy :size="15" />
                   </button>
-                  <button v-if="q.status !== 'published'" type="button" class="inline-flex items-center gap-1.5 border border-emerald-200 px-2.5 py-1.5 text-xs text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50" @click="requestAction(() => questionsApi.publish(q.id), t('admin.questions.confirmPublish', { title: q.title }), t('admin.questions.actions.publish'))">
-                    <Upload :size="14" />
-                    {{ t('admin.questions.actions.publish') }}
+                  <button v-if="q.status !== 'published'" type="button" class="inline-flex items-center justify-center border border-emerald-200 bg-emerald-50 p-2 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100" :title="t('admin.questions.actions.publish')" :aria-label="t('admin.questions.actions.publish')" @click="requestAction(() => questionsApi.publish(q.id), t('admin.questions.confirmPublish', { title: q.title }), t('admin.questions.actions.publish'))">
+                    <Upload :size="15" />
                   </button>
-                  <button v-if="q.status === 'published'" type="button" class="inline-flex items-center gap-1.5 border border-amber-200 px-2.5 py-1.5 text-xs text-amber-700 hover:border-amber-300 hover:bg-amber-50" @click="requestAction(() => questionsApi.deactivate(q.id), t('admin.questions.confirmDeactivate', { title: q.title }), t('admin.questions.actions.deactivate'))">
-                    <XCircle :size="14" />
-                    {{ t('admin.questions.actions.deactivate') }}
+                  <button v-if="q.status === 'published'" type="button" class="inline-flex items-center justify-center border border-amber-200 bg-amber-50 p-2 text-amber-700 hover:border-amber-300 hover:bg-amber-100" :title="t('admin.questions.actions.deactivate')" :aria-label="t('admin.questions.actions.deactivate')" @click="requestAction(() => questionsApi.deactivate(q.id), t('admin.questions.confirmDeactivate', { title: q.title }), t('admin.questions.actions.deactivate'))">
+                    <XCircle :size="15" />
                   </button>
-                  <button type="button" class="inline-flex items-center gap-1.5 border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:border-red-300 hover:bg-red-50" @click="requestAction(() => questionsApi.remove(q.id), t('admin.questions.confirmDelete'), t('admin.questions.actions.delete'))">
-                    <Trash2 :size="14" />
-                    {{ t('admin.questions.actions.delete') }}
+                  <button type="button" class="inline-flex items-center justify-center border border-red-200 bg-red-50 p-2 text-red-700 hover:border-red-300 hover:bg-red-100" :title="t('admin.questions.actions.delete')" :aria-label="t('admin.questions.actions.delete')" @click="requestAction(() => questionsApi.remove(q.id), t('admin.questions.confirmDelete'), t('admin.questions.actions.delete'))">
+                    <Trash2 :size="15" />
                   </button>
                 </template>
-                <button v-else type="button" class="inline-flex items-center gap-1.5 border border-emerald-200 px-2.5 py-1.5 text-xs text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50" @click="requestAction(() => questionsApi.restore(q.id))">
-                  <RotateCcw :size="14" />
-                  {{ t('admin.questions.actions.restore') }}
+                <button v-else type="button" class="inline-flex items-center justify-center border border-emerald-200 bg-emerald-50 p-2 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100" :title="t('admin.questions.actions.restore')" :aria-label="t('admin.questions.actions.restore')" @click="requestAction(() => questionsApi.restore(q.id))">
+                  <RotateCcw :size="15" />
                 </button>
               </div>
             </td>
