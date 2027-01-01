@@ -74,12 +74,6 @@ const router = createRouter({
       },
     },
     {
-      path: '/perfil',
-      name: 'profile',
-      component: () => import('@/views/ProfileView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/administracion/usuarios',
       name: 'admin-users',
       component: () => import('@/views/admin/UsersView.vue'),
@@ -120,7 +114,7 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.requiresAdmin && auth.user?.role !== 'admin') {
-    return { name: 'profile' }
+    return { name: 'home' }
   }
 
   return true

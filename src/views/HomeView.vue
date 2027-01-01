@@ -41,11 +41,11 @@ const highlights = [
             <ArrowRight :size="16" />
           </button>
           <RouterLink
-            v-else
-            to="/perfil"
+            v-else-if="auth.user?.role === 'admin'"
+            to="/administracion/usuarios"
             class="inline-flex items-center gap-2 bg-brand-950 px-5 py-3 text-sm font-medium text-white hover:bg-brand-800"
           >
-            {{ t('profile.title') }}
+            {{ t('nav.users') }}
             <ArrowRight :size="16" />
           </RouterLink>
           <p class="text-sm text-muted">{{ t('home.note') }}</p>
