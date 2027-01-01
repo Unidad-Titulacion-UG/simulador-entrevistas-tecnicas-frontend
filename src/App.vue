@@ -1,8 +1,8 @@
 ﻿<script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { BookOpen, Code2, LogIn, LogOut, User, UserPlus, Users } from '@lucide/vue'
+import { AtSign, BookOpen, ChevronDown, Code2, LogIn, LogOut, Mail, Shield, User, UserPlus, Users } from '@lucide/vue'
 import { Toaster } from 'vue-sonner'
 import { AUTH_EXPIRED_EVENT } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
@@ -20,8 +20,25 @@ const auth = useAuthStore()
 const ui = useUiStore()
 const router = useRouter()
 const route = useRoute()
+const showUserMenu = ref(false)
+const userMenuRef = ref<HTMLElement | null>(null)
+
+function closeUserMenu(): void {
+  showUserMenu.value = false
+}
+
+function toggleUserMenu(): void {
+  showUserMenu.value = !showUserMenu.value
+}
+
+function handleDocumentClick(event: MouseEvent): void {
+  if (userMenuRef.value && !userMenuRef.value.contains(event.target as Node)) {
+    showUserMenu.value = false
+  }
+}
 
 async function handleLogout(): Promise<void> {
+  closeUserMenu()
   auth.logout()
   await router.push('/')
 }
@@ -33,6 +50,7 @@ function closeAuth(): void {
 async function handleAuthExpired(): Promise<void> {
   const hadSession = auth.isAuthenticated || Boolean(auth.user) || Boolean(localStorage.getItem('simulador-entrevistas.token'))
   if (!hadSession && route.name === 'home') return
+  closeUserMenu()
   auth.logout()
   ui.closeAuthModal()
   if (route.name !== 'home') {
@@ -52,6 +70,7 @@ onMounted(async () => {
   window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired)
   window.addEventListener('focus', onSessionActivity)
   document.addEventListener('visibilitychange', onSessionActivity)
+  document.addEventListener('click', handleDocumentClick)
 
   auth.ensureValidSession()
 
@@ -68,6 +87,7 @@ onUnmounted(() => {
   window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthExpired)
   window.removeEventListener('focus', onSessionActivity)
   document.removeEventListener('visibilitychange', onSessionActivity)
+  document.removeEventListener('click', handleDocumentClick)
 })
 </script>
 
@@ -111,13 +131,56 @@ onUnmounted(() => {
               <BookOpen :size="16" />
               <span class="sm:inline">{{ t('nav.questions') }}</span>
             </RouterLink>
-            <RouterLink
-              to="/perfil"
-              class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800 sm:justify-start"
-            >
-              <User :size="16" />
-              <span class="sm:inline">{{ auth.user?.username ?? t('nav.home') }}</span>
-            </RouterLink>
+            <div ref="userMenuRef" class="relative">
+              <button
+                type="button"
+                class="inline-flex w-full items-center justify-center gap-2 px-3 py-2 text-sm text-ink hover:text-brand-800 sm:w-auto sm:justify-start"
+                aria-haspopup="menu"
+                :aria-expanded="showUserMenu"
+                @click="toggleUserMenu"
+              >
+                <User :size="16" />
+                <span class="sm:inline">{{ auth.user?.username ?? t('nav.home') }}</span>
+                <ChevronDown :size="14" class="text-muted transition-transform" :class="{ 'rotate-180': showUserMenu }" />
+              </button>
+
+              <div
+                v-if="showUserMenu && auth.user"
+                class="z-20 mt-2 w-full border border-line bg-white p-4 shadow-sm sm:absolute sm:right-0 sm:mt-2 sm:w-72"
+                role="menu"
+              >
+                <div class="space-y-3 text-sm">
+                  <div class="flex items-start gap-3">
+                    <User :size="15" class="mt-0.5 shrink-0 text-brand-800" />
+                    <div class="min-w-0">
+                      <p class="text-xs text-muted">{{ t('profile.fields.name') }}</p>
+                      <p class="font-medium text-ink">{{ auth.user.name }} {{ auth.user.last_name }}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <AtSign :size="15" class="mt-0.5 shrink-0 text-brand-800" />
+                    <div class="min-w-0">
+                      <p class="text-xs text-muted">{{ t('profile.fields.username') }}</p>
+                      <p class="font-medium text-ink">{{ auth.user.username }}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <Mail :size="15" class="mt-0.5 shrink-0 text-brand-800" />
+                    <div class="min-w-0">
+                      <p class="text-xs text-muted">{{ t('profile.fields.email') }}</p>
+                      <p class="break-all font-medium text-ink">{{ auth.user.email }}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-3">
+                    <Shield :size="15" class="mt-0.5 shrink-0 text-brand-800" />
+                    <div class="min-w-0">
+                      <p class="text-xs text-muted">{{ t('profile.fields.role') }}</p>
+                      <p class="font-medium text-ink">{{ auth.user.role }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <button
               type="button"
               class="inline-flex items-center justify-center gap-2 border border-line px-3 py-2 text-sm text-ink hover:border-brand-300 hover:text-brand-800 sm:justify-start"
