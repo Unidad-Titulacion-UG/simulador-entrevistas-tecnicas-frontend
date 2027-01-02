@@ -66,23 +66,39 @@ const filters = reactive({
   include_deleted: false,
 })
 
+type SortKey = 'name' | 'username' | 'email' | 'role' | 'created_at' | 'updated_at'
+
 const sort = reactive({
-  key: 'name' as 'name' | 'username' | 'email' | 'role',
+  key: 'name' as SortKey,
   dir: 'asc' as 'asc' | 'desc',
 })
 
-function toggleSort(key: 'name' | 'username' | 'email' | 'role') {
+function toggleSort(key: SortKey) {
   if (sort.key === key) {
     sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'
     return
   }
   sort.key = key
-  sort.dir = 'asc'
+  sort.dir = key === 'created_at' || key === 'updated_at' ? 'desc' : 'asc'
 }
 
-function sortIcon(key: 'name' | 'username' | 'email' | 'role') {
+function sortIcon(key: SortKey) {
   if (sort.key !== key) return ArrowUpDown
   return sort.dir === 'asc' ? ArrowUp : ArrowDown
+}
+
+function formatDateOnly(value: string | null) {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '-'
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'short' }).format(date)
+}
+
+function formatTimeOnly(value: string | null) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(date)
 }
 
 const roleFilterOptions = computed(() => [
@@ -130,6 +146,11 @@ const filteredUsers = computed(() => {
 
   const dir = sort.dir === 'asc' ? 1 : -1
   return [...items].sort((a, b) => {
+    if (sort.key === 'created_at' || sort.key === 'updated_at') {
+      const av = a[sort.key] ? new Date(a[sort.key] as string).getTime() : 0
+      const bv = b[sort.key] ? new Date(b[sort.key] as string).getTime() : 0
+      return (av - bv) * dir
+    }
     const av = sort.key === 'name' ? `${a.name} ${a.last_name}`.toLowerCase() : String(a[sort.key]).toLowerCase()
     const bv = sort.key === 'name' ? `${b.name} ${b.last_name}`.toLowerCase() : String(b[sort.key]).toLowerCase()
     return av.localeCompare(bv) * dir
@@ -390,6 +411,18 @@ onMounted(loadUsers)
                 <component :is="sortIcon('role')" :size="14" :class="sort.key === 'role' ? 'text-brand-800' : 'text-muted'" />
               </button>
             </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('created_at')">
+                {{ t('admin.users.columns.createdAt') }}
+                <component :is="sortIcon('created_at')" :size="14" :class="sort.key === 'created_at' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
+            <th class="px-4 py-3 font-medium">
+              <button type="button" class="inline-flex items-center gap-1.5 hover:text-ink" @click="toggleSort('updated_at')">
+                {{ t('admin.users.columns.updatedAt') }}
+                <component :is="sortIcon('updated_at')" :size="14" :class="sort.key === 'updated_at' ? 'text-brand-800' : 'text-muted'" />
+              </button>
+            </th>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.status') }}</th>
             <th class="px-4 py-3 font-medium">{{ t('admin.users.columns.actions') }}</th>
           </tr>
@@ -408,6 +441,18 @@ onMounted(loadUsers)
             <td class="px-4 py-3 text-muted">{{ user.email }}</td>
             <td class="px-4 py-3 text-muted">
               {{ t(`admin.users.roles.${user.role === 'admin' ? 'admin' : 'student'}`) }}
+            </td>
+            <td class="px-4 py-3 text-muted">
+              <div class="leading-tight">
+                <div class="whitespace-nowrap">{{ formatDateOnly(user.created_at) }}</div>
+                <div v-if="formatTimeOnly(user.created_at)" class="mt-0.5 whitespace-nowrap text-xs">{{ formatTimeOnly(user.created_at) }}</div>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-muted">
+              <div class="leading-tight">
+                <div class="whitespace-nowrap">{{ formatDateOnly(user.updated_at) }}</div>
+                <div v-if="formatTimeOnly(user.updated_at)" class="mt-0.5 whitespace-nowrap text-xs">{{ formatTimeOnly(user.updated_at) }}</div>
+              </div>
             </td>
             <td class="px-4 py-3">
               <div class="flex flex-wrap gap-2">
@@ -435,43 +480,47 @@ onMounted(loadUsers)
                 <template v-if="!filters.include_deleted">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 text-xs text-ink hover:border-brand-300 hover:text-brand-800"
+                    class="inline-flex items-center justify-center border border-brand-200 bg-brand-50 p-2 text-brand-800 hover:border-brand-300 hover:bg-brand-100"
+                    :title="t('admin.users.edit')"
+                    :aria-label="t('admin.users.edit')"
                     @click="startEdit(user)"
                   >
-                    <Pencil :size="14" />
-                    {{ t('admin.users.edit') }}
+                    <Pencil :size="15" />
                   </button>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs"
+                    class="inline-flex items-center justify-center border p-2"
                     :class="
                       user.is_active
-                        ? 'border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50'
-                        : 'border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50'
+                        ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300 hover:bg-amber-100'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100'
                     "
+                    :title="user.is_active ? t('admin.users.disable') : t('admin.users.enable')"
+                    :aria-label="user.is_active ? t('admin.users.disable') : t('admin.users.enable')"
                     @click="requestToggleUserStatus(user)"
                   >
-                    <UserX v-if="user.is_active" :size="14" />
-                    <UserCheck v-else :size="14" />
-                    {{ user.is_active ? t('admin.users.disable') : t('admin.users.enable') }}
+                    <UserX v-if="user.is_active" :size="15" />
+                    <UserCheck v-else :size="15" />
                   </button>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:border-red-300 hover:bg-red-50"
+                    class="inline-flex items-center justify-center border border-red-200 bg-red-50 p-2 text-red-700 hover:border-red-300 hover:bg-red-100"
+                    :title="t('admin.users.delete')"
+                    :aria-label="t('admin.users.delete')"
                     @click="requestDeleteUser(user)"
                   >
-                    <Trash2 :size="14" />
-                    {{ t('admin.users.delete') }}
+                    <Trash2 :size="15" />
                   </button>
                 </template>
                 <button
                   v-else
                   type="button"
-                  class="inline-flex items-center gap-1.5 border border-emerald-200 px-2.5 py-1.5 text-xs text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
+                  class="inline-flex items-center justify-center border border-emerald-200 bg-emerald-50 p-2 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100"
+                  :title="t('admin.users.restore')"
+                  :aria-label="t('admin.users.restore')"
                   @click="requestRestoreUser(user)"
                 >
-                  <RotateCcw :size="14" />
-                  {{ t('admin.users.restore') }}
+                  <RotateCcw :size="15" />
                 </button>
               </div>
             </td>

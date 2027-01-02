@@ -85,7 +85,9 @@
         "email": "Email",
         "role": "Role",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update"
       },
       "verified": "Verified",
       "pending": "Pending",
@@ -149,7 +151,7 @@
       "confirmDelete": "Delete this question? Historical records will be preserved.",
       "configuration": "Question configuration",
       "configurationHint": "The configuration must match the selected question type.",
-            "filters": {
+      "filters": {
         "all": "All",
         "search": "Search",
         "searchPlaceholder": "Search by title or statement",
@@ -169,7 +171,9 @@
         "type": "Type",
         "score": "Score",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update"
       },
       "fields": {
         "title": "Title",

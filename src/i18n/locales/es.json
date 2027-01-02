@@ -85,7 +85,9 @@
         "email": "Correo",
         "role": "Rol",
         "status": "Estado",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "createdAt": "Fecha de creacion",
+        "updatedAt": "Fecha de modificacion"
       },
       "verified": "Verificado",
       "pending": "Pendiente",
@@ -149,7 +151,7 @@
       "confirmDelete": "¿Eliminar esta pregunta? Los registros históricos se conservarán.",
       "configuration": "Configuración de la pregunta",
       "configurationHint": "La configuración debe corresponder al tipo seleccionado.",
-            "filters": {
+      "filters": {
         "all": "Todos",
         "search": "Buscar",
         "searchPlaceholder": "Buscar por título o enunciado",
@@ -169,7 +171,9 @@
         "type": "Tipo",
         "score": "Puntaje",
         "status": "Estado",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "createdAt": "Fecha de creacion",
+        "updatedAt": "Fecha de modificacion"
       },
       "fields": {
         "title": "Título",
